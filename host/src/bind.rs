@@ -459,7 +459,15 @@ fn with_rng<T>(lua: &Lua, state: &Table, f: impl FnOnce(&mut Rng) -> T) -> LuaRe
 fn register_rng(lua: &Lua, ops: &Table) -> LuaResult<()> {
     let r = sub(lua, ops, "rng")?;
 
-    let new = lua.create_function(|lua, seed: u64| {
+    // 种子可为数值或十进制字符串（Luau f64 仅精确到 2^53；大种子用字符串）
+    let new = lua.create_function(|lua, seed: Value| {
+        let seed: u64 = match seed {
+            Value::Integer(i) => i as u64,
+            Value::Number(n) => n as u64,
+            Value::String(s) => s.to_str()?.parse::<u64>()
+                .map_err(|e| mlua::Error::external(format!("种子无效: {e}")))?,
+            _ => return Err(mlua::Error::external("种子须为数值或十进制字符串")),
+        };
         let rng = Rng::seed_from_u64(seed);
         let json = serde_json::to_value(&rng).map_err(|e| mlua::Error::external(e.to_string()))?;
         lua.to_value(&json)

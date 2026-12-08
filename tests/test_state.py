@@ -22,7 +22,7 @@ def main():
     new = NewGame()
     fails = 0
     try:
-        for seed in (987654321, 42, 7, 1, 2**63 - 1):
+        for seed in (987654321, 42, 7, 1, 2**53 - 1):
             ro = old.command("new_custom_deploy", {"seed": seed, "custom": CUSTOM})
             rn = new.command("new_custom_deploy", {"seed": seed, "custom": CUSTOM})
             assert "err" not in ro, ro

@@ -16,14 +16,14 @@ use bevy::render::mesh::{Indices, VertexAttributeValues};
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 use std::collections::{HashMap, HashSet};
 
-pub(crate) const W: usize = 128;
-pub(crate) const H: usize = 80;
+pub const W: usize = 128;
+pub const H: usize = 80;
 const SS: usize = 3;
 const PAD: f32 = 7.0;
 
 const BLUE: [f32; 4] = [90.0 / 255.0, 162.0 / 255.0, 220.0 / 255.0, 1.0];
 const RED: [f32; 4] = [212.0 / 255.0, 103.0 / 255.0, 85.0 / 255.0, 1.0];
-pub(crate) const WHITE: [f32; 4] = [242.0 / 255.0, 245.0 / 255.0, 239.0 / 255.0, 1.0];
+pub const WHITE: [f32; 4] = [242.0 / 255.0, 245.0 / 255.0, 239.0 / 255.0, 1.0];
 
 /// 兵牌颜色（默认调色板与旧版一致：蓝方 #5aa2dc、红方 #d46755）。
 pub fn side_color(sides: &[SideStyle], side: u8) -> Color {
@@ -94,13 +94,16 @@ impl BadgeAssets {
 }
 
 
+#[derive(Clone, Copy)]
+pub struct Pt(pub Vec2);
+
 impl Pt {
-    pub(crate) fn new(x: f32, y: f32) -> Self {
+    pub fn new(x: f32, y: f32) -> Self {
         Self(Vec2::new(x, y))
     }
 }
 
-pub(crate) struct Canvas {
+pub struct Canvas {
     w: usize,
     h: usize,
     /// 直线 alpha RGBA，逻辑像素尺寸 × SS。
@@ -116,7 +119,7 @@ impl Canvas {
         }
     }
 
-    pub(crate) fn blend(&mut self, x: usize, y: usize, color: [f32; 4]) {
+    pub fn blend(&mut self, x: usize, y: usize, color: [f32; 4]) {
         if x >= self.w || y >= self.h {
             return;
         }
@@ -134,7 +137,7 @@ impl Canvas {
         dst[3] = out_a;
     }
 
-    pub(crate) fn fill_rect(&mut self, x: f32, y: f32, w: f32, h: f32, color: [f32; 4]) {
+    pub fn fill_rect(&mut self, x: f32, y: f32, w: f32, h: f32, color: [f32; 4]) {
         let x0 = (x * SS as f32).floor().max(0.0) as usize;
         let y0 = (y * SS as f32).floor().max(0.0) as usize;
         let x1 = ((x + w) * SS as f32).ceil().min(self.w as f32) as usize;
@@ -146,7 +149,7 @@ impl Canvas {
         }
     }
 
-    pub(crate) fn fill_circle(&mut self, cx: f32, cy: f32, r: f32, color: [f32; 4]) {
+    pub fn fill_circle(&mut self, cx: f32, cy: f32, r: f32, color: [f32; 4]) {
         let x0 = ((cx - r) * SS as f32).floor().max(0.0) as usize;
         let y0 = ((cy - r) * SS as f32).floor().max(0.0) as usize;
         let x1 = ((cx + r) * SS as f32).ceil().min(self.w as f32) as usize;
@@ -163,7 +166,7 @@ impl Canvas {
         }
     }
 
-    pub(crate) fn fill_ellipse_rot(
+    pub fn fill_ellipse_rot(
         &mut self,
         cx: f32,
         cy: f32,
@@ -191,7 +194,7 @@ impl Canvas {
         }
     }
 
-    pub(crate) fn fill_poly(&mut self, pts: &[Pt], color: [f32; 4]) {
+    pub fn fill_poly(&mut self, pts: &[Pt], color: [f32; 4]) {
         if pts.len() < 3 {
             return;
         }
@@ -224,7 +227,7 @@ impl Canvas {
         }
     }
 
-    pub(crate) fn fill_tri(&mut self, a: Vec2, b: Vec2, c: Vec2, color: [f32; 4]) {
+    pub fn fill_tri(&mut self, a: Vec2, b: Vec2, c: Vec2, color: [f32; 4]) {
         let a = a * SS as f32;
         let b = b * SS as f32;
         let c = c * SS as f32;
@@ -249,7 +252,7 @@ impl Canvas {
         }
     }
 
-    pub(crate) fn stroke(&mut self, pts: &[Pt], width: f32, color: [f32; 4]) {
+    pub fn stroke(&mut self, pts: &[Pt], width: f32, color: [f32; 4]) {
         let r = width * 0.5;
         for pair in pts.windows(2) {
             let a = pair[0].0;
@@ -273,7 +276,7 @@ impl Canvas {
         }
     }
 
-    pub(crate) fn round_rect(&mut self, x: f32, y: f32, w: f32, h: f32, r: f32, color: [f32; 4]) {
+    pub fn round_rect(&mut self, x: f32, y: f32, w: f32, h: f32, r: f32, color: [f32; 4]) {
         let r = r.min(w * 0.5).min(h * 0.5).max(0.0);
         self.fill_rect(x + r, y, w - r * 2.0, h, color);
         self.fill_rect(x, y + r, r, h - r * 2.0, color);
@@ -285,7 +288,7 @@ impl Canvas {
     }
 
     /// 对已经画出的剪影做一次轻量膨胀，替代逐三角形描边。
-    pub(crate) fn dilate(&mut self, color: [f32; 4], radius: i32) {
+    pub fn dilate(&mut self, color: [f32; 4], radius: i32) {
         let alpha: Vec<f32> = self.px.iter().map(|p| p[3]).collect();
         let rr = radius * radius;
         for y in 0..self.h {
@@ -313,7 +316,7 @@ impl Canvas {
         }
     }
 
-    pub(crate) fn downsample(&self) -> Vec<u8> {
+    pub fn downsample(&self) -> Vec<u8> {
         let mut out = vec![0u8; W * H * 4];
         for y in 0..H {
             for x in 0..W {
@@ -357,7 +360,7 @@ fn closest_on_segment(p: Vec2, a: Vec2, b: Vec2) -> Vec2 {
     a + ab * t
 }
 
-pub(crate) fn quad(p0: Vec2, c: Vec2, p1: Vec2, n: usize) -> Vec<Pt> {
+pub fn quad(p0: Vec2, c: Vec2, p1: Vec2, n: usize) -> Vec<Pt> {
     let mut out = Vec::new();
     for i in 1..=n {
         let t = i as f32 / n as f32;
@@ -367,7 +370,7 @@ pub(crate) fn quad(p0: Vec2, c: Vec2, p1: Vec2, n: usize) -> Vec<Pt> {
     out
 }
 
-pub(crate) fn rot(p: Vec2, angle: f32) -> Vec2 {
+pub fn rot(p: Vec2, angle: f32) -> Vec2 {
     let (s, c) = angle.sin_cos();
     Vec2::new(p.x * c - p.y * s, p.x * s + p.y * c)
 }
@@ -408,7 +411,7 @@ fn build_badge_image(
 /* 3D 模型 → 剪影                                                       */
 /* ------------------------------------------------------------------ */
 
-pub(crate) fn mesh_triangles(mesh: &Mesh, pivot: Vec3, view_top: bool, spin: f32, out: &mut Vec<[Vec2; 3]>) {
+pub fn mesh_triangles(mesh: &Mesh, pivot: Vec3, view_top: bool, spin: f32, out: &mut Vec<[Vec2; 3]>) {
     let Some(VertexAttributeValues::Float32x3(pos)) = mesh.attribute(Mesh::ATTRIBUTE_POSITION)
     else {
         return;
@@ -461,7 +464,7 @@ pub(crate) fn mesh_triangles(mesh: &Mesh, pivot: Vec3, view_top: bool, spin: f32
     }
 }
 
-pub(crate) fn draw_model_silhouette(
+pub fn draw_model_silhouette(
     canvas: &mut Canvas,
     model: &UnitModel,
     meshes: &Assets<Mesh>,

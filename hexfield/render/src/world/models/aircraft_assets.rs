@@ -8,7 +8,6 @@
 use super::vehicle_assets;
 use crate::config::AssetRoot;
 use super::ModelFaction;
-use crate::world::mesh_kit::{rgb, MeshBuilder};
 use bevy::prelude::*;
 use std::collections::HashMap;
 use std::path::Path;

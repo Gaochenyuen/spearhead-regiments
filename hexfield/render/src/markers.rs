@@ -74,25 +74,50 @@ pub fn attach_roots(mut commands: Commands, roots: Query<Entity, Added<HudRoot>>
     }
 }
 
-/// 宿主没有提供 HudRoot 时自举一个全屏 UI 根。
-pub fn ensure_root(
+/// 宿主没有提供 UI 相机时自举一个（与 3D 相机共享渲染目标与 MSAA）。
+/// 旧版的 UI 相机由 UI 层创建；引擎独立使用时由此系统补上。
+pub fn ensure_ui_camera(
     mut commands: Commands,
-    huds: Query<(), With<HudRoot>>,
+    cfg: Res<EngineConfig>,
+    target: Res<crate::config::RenderTargetImage>,
+    cameras: Query<(), With<Camera2d>>,
     markers: Query<(), With<MarkersRoot>>,
 ) {
-    if huds.is_empty() && markers.is_empty() {
-        let root = commands
-            .spawn((
-                HudRoot,
-                Node {
-                    position_type: PositionType::Absolute,
-                    width: Val::Percent(100.0),
-                    height: Val::Percent(100.0),
-                    ..default()
-                },
-            ))
-            .id();
-        spawn_markers_root(&mut commands, root);
+    if !cameras.is_empty() || markers.is_empty() {
+        return;
+    }
+    commands.spawn((
+        Camera2d,
+        bevy::ui::IsDefaultUiCamera,
+        Camera {
+            hdr: false,
+            order: 1,
+            // 不清屏：3D 相机已经画过同一目标。
+            clear_color: bevy::render::camera::ClearColorConfig::None,
+            target: target
+                .0
+                .clone()
+                .map(|h| bevy::render::camera::RenderTarget::Image(h.into()))
+                .unwrap_or_default(),
+            ..default()
+        },
+        crate::config::msaa_setting(cfg.msaa),
+    ));
+}
+
+/// 宿主没有提供 HudRoot 时自举一个全屏 UI 根。
+pub fn ensure_root(mut commands: Commands, huds: Query<(), With<HudRoot>>) {
+    if huds.is_empty() {
+        commands.spawn((
+            HudRoot,
+            Node {
+                position_type: PositionType::Absolute,
+                width: Val::Percent(100.0),
+                height: Val::Percent(100.0),
+                ..default()
+            },
+        ));
+        // MarkersRoot 由 attach_roots 在下一帧挂上，避免重复生成。
     }
 }
 

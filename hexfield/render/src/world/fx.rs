@@ -289,15 +289,13 @@ pub fn process_visuals(
                     start_move(e, &mut vis, &mut tf, &view.map, &path, air, &mut commands);
                 }
             }
-            EffectEvent::Fire {
-                from,
-                to,
-                side,
-                label,
-                missile,
-                aa,
-                ..
-            } => {
+            EffectEvent::Fire { .. } => {
+                let (from, to, side, label, missile, aa) = match &ev {
+                    EffectEvent::Fire {
+                        from, to, side, label, missile, aa, ..
+                    } => (*from, *to, *side, label.clone(), *missile, *aa),
+                    _ => unreachable!(),
+                };
                 let mut muzzle = None;
                 // 攻击方朝向目标
                 if let Some((entity, mut vis, mut tf, _)) = units

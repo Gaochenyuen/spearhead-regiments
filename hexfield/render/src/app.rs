@@ -35,6 +35,7 @@ impl Plugin for EnginePlugin {
                 Update,
                 (
                     crate::markers::ensure_root,
+                    crate::markers::ensure_ui_camera,
                     crate::markers::attach_roots,
                     crate::markers::sync_markers,
                     crate::markers::marker_clicks,

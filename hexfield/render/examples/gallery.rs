@@ -130,8 +130,17 @@ fn demo_view() -> WorldView {
                 pos: at(3, 5),
             }),
             reachable: [at(4, 5), at(3, 4), at(2, 5)].into_iter().collect(),
+            path_preview: vec![at(3, 5), at(4, 5), at(5, 5), at(6, 5)],
             ..Default::default()
         },
+        support_markers: vec![hexfield_render::view::SupportMarkerView {
+            kind: "artillery".into(),
+            hex: at(12, 5),
+            side: 0,
+            area: [at(12, 5), at(11, 5), at(13, 5), at(12, 4), at(12, 6)]
+                .into_iter()
+                .collect(),
+        }],
         effects: Vec::new(),
         test_mode: true,
     }

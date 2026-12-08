@@ -122,3 +122,90 @@ cargo run -p hexfield-render --example gallery -- --out-dir /tmp/hexfield
 ```
 
 产物截图：`hexfield/render/shots/{gallery,scene}.png`。
+---
+
+# 阶段 2a 移植报告（呈现效果层）
+
+验证：`cargo check -p hexfield-render`（default 与 --no-default-features）✅；
+`cargo test -p hexfield-render --lib` **35/35 通过**；无头实机渲染验证
+（shots/scene_stage2a.png：兵牌/血条/可达/路径/选中环/支援落点标记全部正确）。
+
+## 已移植（替换阶段1桩）
+
+| 文件 | 旧来源 | 说明 |
+| --- | --- | --- |
+| badges.rs | renderer/badges.rs | Canvas 光栅化/剪影投影/缓存留引擎核心；BadgeIcons 注册表 |
+| world/models/badge_icons.rs | badges.rs 图标部分 | 军事盾徽/武器剪影（feature 门控），坐标逐值保留 |
+| markers.rs | renderer/markers.rs | 兵牌/血条/压制点/屏幕投影；HudRoot+UI 相机自举 |
+| world/fx.rs | renderer/world/fx.rs | EffectEvent 驱动：曳光/抛物弹/爆炸/烟幕场/残骸/点光 |
+| world/highlights.rs | renderer/world/highlights.rs | InteractionView 全量高亮 + sight 分档色 + 环/路径/幽灵/测距 |
+| world/support.rs + support/flight.rs | renderer/world/support.rs(+flight) | 齐射/空袭/防空拦截/坠机/待抵达标记；弹道数学逐字保留 |
+| menu_scene.rs | renderer/menu_scene.rs | 自包含展示台场景（注册表有模型时展示 4 个单位） |
+
+## 协议扩展（view.rs，第二波）
+
+- `KilledView{hex,model,side,faction,air,foot,label}`：残骸生成参数。
+- `AaShotView{shooter,hit,damaged}`：防空拦截射击结果。
+- `EffectEvent::Fire` 扩展：side/label/area/smoke_shell/missile/aa/killed/
+  blast/killed_units/delay（保留 from/to/miss 兼容）。
+- `EffectEvent::Move` 扩展：air/delay。
+- `EffectEvent::Strike` 扩展：style（"barrage"/"smoke"/"strafe"/"bomb" 演出样式）、
+  side/blast/targets/killed_units/aa_shots/aircraft_lost/delay；kind 保留为不透明游戏键。
+- `SupportMarkerView{kind,hex,side,area}` + `WorldView.support_markers`：
+  待抵达落点标记（覆盖区由游戏计算下发；引擎只显示 viewer_side 自己的）。
+
+## 宿主接线变化
+
+- 新事件：`EngineInput::MarkerClick{side,label}`（点击兵牌）。
+- 新资源（EnginePlugin/WorldPlugin 自动 init）：`BadgeIcons`、`StrikeAircraft`、
+  `HighlightState`/`PathVisual`/`SupportMarkerState`（原有）。
+- HUD：宿主可自带 `markers::HudRoot`（UI 根）与 Camera2d；都没有时引擎自举
+  （`ensure_root`/`ensure_ui_camera`，UI 相机与 3D 共享渲染目标/MSAA、不清屏、
+  带 IsDefaultUiCamera）。注意：同一 HudRoot 只应有一个 MarkersRoot。
+- 兵牌图标扩展：`BadgeIcons.drawers.insert(name, fn(&mut Canvas,[f32;4]))`、
+  `top_view.insert(name)`；军事包在 setup_pack 自动注册。
+- 支援演出：游戏发 `EffectEvent::Strike{style,...}`；来袭方向自动取己方 HQ
+  （keypoints kind=="hq"）或部署区中心；攻击机机型 faction=side（默认 BlueUs 方案）。
+- 高亮缓存键改用 `view.revision`/`scene_revision`（宿主每次交互变化须 bump revision）。
+- 悬停环优先用引擎本地拾取 `input::HoverHex`，回退 interaction.hover。
+
+## 剥离的逻辑（阶段2a）
+
+- `session.resolve_fire_impact / resolve_strike_impact / resolve_unit_state /
+  ai_move_started/finished / reveal_next_ai_log`：全部移除；伤害/击毁/状态
+  由游戏在弹着后的下一帧视图表达。引擎只在弹着时生成残骸/爆炸/镜头震动。
+- `UiFireEvent.damaged_units / target_hp_before / dmg`：不下沉（掉血由视图表达）。
+- `DeployUi` → `interaction.deploy_cells`；`BattleInteraction.revision/path_revision`
+  → `view.revision`；`interaction.ghosts/visible_enemies` → `view.ghosts/fog.enemy_units`。
+- `cfg.model_scheme.faction_for(team)`（支援机型/残骸）→ side 直接作为 faction 索引。
+- 兵牌 ButtonBase 悬停增亮（旧 UI 框架）：未移植（底色/边框/阴影逐值保留）。
+- 旧 support 的 session 依赖测试改写为纯协议测试；flight.rs 三个弹道测试逐字保留。
+
+## 保留的视觉参数（阶段2a，逐值）
+
+- 兵牌：128×80/3× 超采样/PAD 7；MARK_W 54/PLATE_H 34/HP_LINE_H 5/PIP_ROW_H 8/
+  PIP_DOT 5/MAX_PIPS 10；压制点色 (228,62,52)；牌底 srgba(0.04,0.055,0.05,0.88)、
+  边框主色 0.72α、圆角 5×scale、阴影 (0,0,2s,6s)；投影裁剪 ±80/±40；
+  stag=(label%4)×9×model_scale；血条宽度按 hp/max。
+- 徽章：BLUE/RED/WHITE 精确值；全部盾徽/武器/迫击炮/MQ-9 绘制坐标逐值。
+- 高亮：sight 分档 (46,211,192)/(250,212,79)/(255,131,66)；各覆盖层 y 偏移
+  0.10/0.13/0.10/0.12/0.14/0.14/0.15；支援 0.09/0.14/0.18；环脉冲 2.4sin×0.05、
+  悬停环 4.4、描边 y+0.2/+0.32；路径宽 0.18/圆点 0.55/y+1.2；幽灵圈 0.55R α0.35；
+  测距柱 14m/连线 10.5m，色 (70,150,255)/(255,72,66)/(255,214,64)。
+- 特效：曳光 ttl 0.10、枪口闪 0.09、爆炸 dur 0.55/缩放曲线、点光 900k/0.35s/34m、
+  烟团 1.6+(i%5)×0.25、烟幕场 6 团/格/漂移 0.55/呼吸 1.4、残骸 ttl 22s；
+  炮弹 peak=dist×0.22(max6)/dur 0.55（area）或 0.20/0.12（直射）。
+- 支援：STRIKE_LEAD_IN 0.7、齐射 ≤26 发/间隔 0.05/dur 0.42+j×0.10、每 3 发一点光；
+  flight.rs 全部常量（ENTRY 1.8/ORBIT 32/3.8/BOMB_SPEED 24/DROP_RANGE 5.5√3R/
+  BURST 0.105/AA_FLIGHT 0.42/BOMB_FLIGHT 0.95）与姿态数学逐字；
+  拦截爆点 3.5/2.2/5.5/9.0、坠机 0.82s/滚转 -1.05/俯仰 4.1；
+  空袭播放倍率 support_speed 默认 2/3；落点环 5.2+0.5sin(4.6t+phase)。
+- 菜单：展示台 7 格/色 0x4c6038/0x3f5330/0x566b3c、底座 R14、雾 55..160、
+  镜头 r42/0.055rad/s、模型缩放 1.15。
+
+## 运行验证
+
+```bash
+cargo run -p hexfield-render --example gallery -- --out-dir /tmp/hexfield
+# scene.png 现在包含兵牌/血条/高亮/路径/支援标记（见 shots/scene_stage2a.png）
+```
