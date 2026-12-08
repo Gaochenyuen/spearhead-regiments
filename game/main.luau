@@ -102,6 +102,30 @@ function game.command(op: string, args: any): any
 	return { err = "尚未实现: " .. op }
 end
 
+-- 窗口模式钩子（演示；正式 flow 批次替换）
+function game.get_view(): any
+	return require("demo").view()
+end
+
+function game.get_ui(): any
+	return require("demo").ui()
+end
+
+function game.on_input(events: any, dt: number): any
+	for _, ev in events do
+		if ev.type == "ui_action" and ev.id == "exit" then
+			return { exit = true }
+		end
+		if ev.type == "key" and ev.code == "Escape" then
+			return { exit = true }
+		end
+		if ev.type == "click" then
+			host.log("click " .. tostring(ev.hex))
+		end
+	end
+	return {}
+end
+
 function game.snapshot(): any
 	if current == nil then return {} end
 	return state.to_snapshot(current)

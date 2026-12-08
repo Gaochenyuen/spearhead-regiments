@@ -7,6 +7,7 @@
 
 mod bind;
 mod lua;
+mod window;
 
 use std::io::{BufRead, Write};
 use std::path::PathBuf;
@@ -24,8 +25,8 @@ fn main() {
     match mode {
         "headless" => headless(&PathBuf::from(game_dir)),
         "run" => {
-            eprintln!("窗口模式将在引擎移植完成后接入；当前请用 headless。");
-            std::process::exit(2);
+            let assets = arg_value(&args, "--assets").unwrap_or_else(|| "assets".into());
+            window::run(&PathBuf::from(game_dir), &PathBuf::from(assets));
         }
         other => {
             eprintln!("未知模式 {other}；用法: lbo headless|run [--game DIR] [--data ROOT]");
