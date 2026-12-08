@@ -1,0 +1,71 @@
+{
+  "id": "Howitzer",
+  "order": 18,
+  "class": "ground",
+  "name": "榴弹炮",
+  "recruitable": true,
+  "ru": {
+    "armor": 2,
+    "attack": 3,
+    "vision": 4
+  },
+  "stats": {
+    "action_count": 1,
+    "armor": 0,
+    "attack": 2,
+    "attack_cost": 1,
+    "capacity": 0,
+    "cargo_weight": 5,
+    "concealment": 1,
+    "evasion_pct": 100,
+    "hit_rate": 80,
+    "max_aa_ammo": 0,
+    "max_ammo": 24,
+    "max_hp": 1,
+    "max_missile_ammo": 4,
+    "movement": 0,
+    "range": 20,
+    "recruit_cost": 16,
+    "survivability": 50,
+    "value": 7,
+    "vision": 5
+  },
+  "targets": {
+    "air": false,
+    "ground": true
+  },
+  "token": "howitzer",
+  "rules": {
+    "logistics_value": 4,
+    "night_vision": true,
+    "smoke_radius": 2,
+    "area_suppression": 100,
+    "cargo_class": "towed",
+    "primary": {
+      "name": "主武器",
+      "needs_setup": true,
+      "area_hit": [
+        80,
+        50
+      ]
+    },
+    "secondary": {
+      "name": "M864子母弹",
+      "attack": 5,
+      "range": 20,
+      "hit_rate": 100,
+      "ammo_name": "M864 子母弹",
+      "needs_setup": true,
+      "area_hit": [
+        100,
+        100
+      ]
+    },
+    "ai_roles": [
+      [
+        "FireSupport",
+        1.0
+      ]
+    ]
+  }
+}

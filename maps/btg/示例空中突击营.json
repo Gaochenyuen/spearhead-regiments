@@ -1,0 +1,33 @@
+{
+  "kind": "battalion",
+  "name": "示例空中突击营",
+  "description": "内置示例：2 个坦克连、1 个机械化步兵连，外加后勤排×2、榴弹炮排、防空排各 1。",
+  "preset": "默认营级战斗群.json",
+  "formations": [
+    {
+      "formation_id": "tank_company",
+      "name": "",
+      "count": 2
+    },
+    {
+      "formation_id": "mech_infantry_company",
+      "name": "",
+      "count": 1
+    },
+    {
+      "formation_id": "logistics_platoon",
+      "name": "",
+      "count": 2
+    },
+    {
+      "formation_id": "howitzer_platoon",
+      "name": "",
+      "count": 1
+    },
+    {
+      "formation_id": "air_defense_platoon",
+      "name": "",
+      "count": 1
+    }
+  ]
+}

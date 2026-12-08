@@ -1,0 +1,102 @@
+{
+  "m": {
+    "Rocket": {
+      "name": "火箭筒",
+      "token": "rocket",
+      "ammo_name": "火箭弹",
+      "surcharge": 0,
+      "max_ammo": 4,
+      "attack": 3,
+      "range": 1,
+      "hit_rate": 80,
+      "details": "",
+      "effects": {},
+      "order": 1
+    },
+    "BunkerRocket": {
+      "name": "反工事火箭筒",
+      "token": "bunker",
+      "ammo_name": "反工事火箭弹",
+      "surcharge": 4,
+      "max_ammo": 4,
+      "attack": 3,
+      "range": 1,
+      "hit_rate": 100,
+      "details": "楼内强制击杀",
+      "effects": {
+        "bunker": true
+      },
+      "order": 2
+    },
+    "ExtendedRocket": {
+      "name": "增程火箭筒",
+      "token": "extended",
+      "ammo_name": "增程火箭弹",
+      "surcharge": 6,
+      "max_ammo": 4,
+      "attack": 4,
+      "range": 3,
+      "hit_rate": 80,
+      "details": "对装甲楼房100%",
+      "effects": {
+        "extended_rocket": true,
+        "armored_hit_rate": 100
+      },
+      "order": 3
+    },
+    "RecoillessRifle": {
+      "name": "无后座力炮",
+      "token": "recoilless",
+      "ammo_name": "无后座力炮弹",
+      "surcharge": 2,
+      "max_ammo": 6,
+      "attack": 2,
+      "range": 4,
+      "hit_rate": 80,
+      "details": "步兵压制120%",
+      "effects": {
+        "recoilless": true,
+        "suppression": 120
+      },
+      "order": 4
+    }
+  },
+  "n": {
+    "UnderbarrelGrenade": {
+      "name": "枪挂榴弹",
+      "token": "grenade",
+      "ammo_name": "榴弹",
+      "surcharge": 2,
+      "max_ammo": 6,
+      "attack": 2,
+      "range": 2,
+      "hit_rate": 80,
+      "details": "步兵压制110%",
+      "effects": {
+        "grenade": true,
+        "adjacent_building_suppression": 150,
+        "adjacent_building_hit": 150,
+        "suppression": 110
+      },
+      "order": 1
+    },
+    "Gpmg": {
+      "name": "通用机枪",
+      "token": "gpmg",
+      "ammo_name": "机枪弹",
+      "surcharge": 0,
+      "max_ammo": 8,
+      "attack": 1,
+      "range": 3,
+      "hit_rate": 80,
+      "details": "压制可对空",
+      "effects": {
+        "machine_gun": true,
+        "heavy_mg": true,
+        "suppression": 100,
+        "fixed_double_chance": 40
+      },
+      "order": 2
+    }
+  }
+}

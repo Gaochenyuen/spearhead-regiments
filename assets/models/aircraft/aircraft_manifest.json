@@ -1,0 +1,48 @@
+{
+  "format": "HVM1",
+  "version": 2,
+  "position_scale": 2048.0,
+  "axes": "+X 机头, +Y 向上; 原点在机身中心, 最低点落地",
+  "assets": [
+    {
+      "key": "a10",
+      "file": "us_a10.hvm",
+      "source": "/home/qiruigao/military-model-assets/a10/output/A10_animated.glb",
+      "source_sha256": "4542de22d63da80191cff78bdc4d321ff7e295282d75324c240df48ad0a0bf70",
+      "triangles": 30078,
+      "height": 4.47,
+      "length_x": 16.3613,
+      "span_z": 17.62
+    },
+    {
+      "key": "f16",
+      "file": "us_f16.hvm",
+      "source": "/home/qiruigao/military-model-assets/f16/output/F16_animated.glb",
+      "source_sha256": "6622abce6c2b373ee7743fc4254d41c7d611b59727f8e1df1f642b575dcf0859",
+      "triangles": 24936,
+      "height": 5.09,
+      "length_x": 15.3306,
+      "span_z": 9.56
+    },
+    {
+      "key": "su25",
+      "file": "ru_su25.hvm",
+      "source": "/home/qiruigao/military-model-assets/su25/output/SU25_animated.glb",
+      "source_sha256": "b49416a16ec8850e649f74352cd21fb8a071ab469bb7940801aa4964e3494fe0",
+      "triangles": 21976,
+      "height": 4.8,
+      "length_x": 16.4352,
+      "span_z": 14.47
+    },
+    {
+      "key": "su34",
+      "file": "ru_su34.hvm",
+      "source": "/home/qiruigao/military-model-assets/su34/output/SU34_animated.glb",
+      "source_sha256": "975af8f9035e9313d242c24cdf3fd3cb9043cfc49dc79c6b6404966e7b7ade97",
+      "triangles": 25064,
+      "height": 6.09,
+      "length_x": 23.868,
+      "span_z": 14.79
+    }
+  ]
+}

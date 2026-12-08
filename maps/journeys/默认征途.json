@@ -1,0 +1,34 @@
+{
+  "name": "默认征途",
+  "description": "由三张战役地图串成的标准征途：桥头堡之战 → 突袭河畔小镇 → 突破防线。",
+  "preset": "默认营级战斗群.json",
+  "stages": [
+    {
+      "map": "maps/桥头堡之战.json",
+      "logistics": 100,
+      "description": "突破敌军前哨，为后续进攻打开缺口。"
+    },
+    {
+      "map": "maps/突袭河畔小镇.json",
+      "logistics": 50,
+      "description": "沿河推进，夺取并守住河畔要点。"
+    },
+    {
+      "map": "maps/突破防线.json",
+      "logistics": 50,
+      "description": "突入敌军纵深，彻底瓦解其防线。"
+    }
+  ],
+  "limits": [
+    {
+      "formation_id": "tank_company",
+      "max": 2,
+      "from_stage": 1
+    },
+    {
+      "formation_id": "special_forces_company",
+      "max": 0,
+      "from_stage": 2
+    }
+  ]
+}

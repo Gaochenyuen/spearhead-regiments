@@ -1,0 +1,79 @@
+{
+  "id": "AaMgv",
+  "order": 27,
+  "class": "ground",
+  "name": "防空导弹发射车",
+  "recruitable": true,
+  "ru": {
+    "hit_rate": 75,
+    "max_missile_ammo": 4
+  },
+  "stats": {
+    "action_count": 2,
+    "armor": 2,
+    "attack": 2,
+    "attack_cost": 1,
+    "capacity": 0,
+    "cargo_weight": 0,
+    "concealment": 1,
+    "evasion_pct": 100,
+    "hit_rate": 80,
+    "max_aa_ammo": 0,
+    "max_ammo": 25,
+    "max_hp": 2,
+    "max_missile_ammo": 2,
+    "movement": 3,
+    "range": 4,
+    "recruit_cost": 12,
+    "survivability": 70,
+    "value": 4,
+    "vision": 5
+  },
+  "targets": {
+    "air": true,
+    "ground": true
+  },
+  "token": "aa_mgv",
+  "rules": {
+    "logistics_value": 5,
+    "interception": [
+      8,
+      70,
+      4
+    ],
+    "primary": {
+      "name": "机枪",
+      "direct_vehicle_gun": true
+    },
+    "secondary": {
+      "name": "防空导弹",
+      "attack": 4,
+      "range": 8,
+      "hit_rate": 70,
+      "ammo_name": "Stinger 防空导弹",
+      "air_only": true
+    },
+    "ai_roles": [
+      [
+        "AntiAir",
+        0.9
+      ],
+      [
+        "AntiInfantry",
+        0.4
+      ]
+    ]
+  },
+  "ru_rules": {
+    "interception": [
+      10,
+      90,
+      5
+    ],
+    "secondary": {
+      "attack": 5,
+      "range": 10,
+      "hit_rate": 90
+    }
+  }
+}

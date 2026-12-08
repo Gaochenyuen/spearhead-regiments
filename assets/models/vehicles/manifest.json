@@ -1,0 +1,665 @@
+{
+  "format": "HVM1",
+  "version": 2,
+  "unit_scale": 1.3,
+  "position_scale": 2048.0,
+  "palette": {
+    "main": 7173221,
+    "dark": 4936261,
+    "light": 9147008,
+    "paint_dark": 5923154,
+    "metal": 3685438,
+    "metal_light": 6317158,
+    "track": 2500650,
+    "tire": 1973792,
+    "glass": 3358791,
+    "white": 15659244,
+    "canvas": 6315082,
+    "wood": 8282170,
+    "interior": 8160369,
+    "red": 12992050,
+    "lamp": 14277832
+  },
+  "assets": [
+    {
+      "kind": "Tank",
+      "faction": "Us",
+      "file": "us_m60a1.hvm",
+      "source": "/home/qiruigao/military-model-assets/m60a1/output/M60A1_animated.glb",
+      "source_sha256": "dba4b32ea22ac279c5f8afd70f26d40eb2bfa3e081a775bb96d114ea7bb2d796",
+      "source_bytes": 3313724,
+      "body_triangles": 90280,
+      "turret_triangles": 26384,
+      "body_vertices": 93626,
+      "turret_vertices": 20314,
+      "pivot": [
+        0.585,
+        2.34,
+        -0.0
+      ],
+      "height": 5.4474,
+      "bytes": 2767288,
+      "triangles": 116664
+    },
+    {
+      "kind": "Tank",
+      "faction": "Ru",
+      "file": "ru_t72b3m.hvm",
+      "source": "/home/qiruigao/military-model-assets/t72b3m/output/T72B3M_animated.glb",
+      "source_sha256": "d64133b2ecbeeb1e773e41de99b71500569d66f90aa615fdcf2f0e691f7e05fd",
+      "source_bytes": 8175620,
+      "body_triangles": 277332,
+      "turret_triangles": 53008,
+      "body_vertices": 275536,
+      "turret_vertices": 51036,
+      "pivot": [
+        0.325,
+        2.028,
+        -0.0
+      ],
+      "height": 4.7585,
+      "bytes": 7882984,
+      "triangles": 330340
+    },
+    {
+      "kind": "HeavyTank",
+      "faction": "Us",
+      "file": "us_m1a2sepv2.hvm",
+      "source": "/home/qiruigao/military-model-assets/m1a2sepv2/output/M1A2SEPV2_animated.glb",
+      "source_sha256": "475b756886dd40a9b82d189e9e895b7ee2259ff10786ef327c02e71d2d759e25",
+      "source_bytes": 3247412,
+      "body_triangles": 98032,
+      "turret_triangles": 16272,
+      "body_vertices": 100456,
+      "turret_vertices": 14928,
+      "pivot": [
+        0.325,
+        2.093,
+        -0.0
+      ],
+      "height": 5.3957,
+      "bytes": 2756296,
+      "triangles": 114304
+    },
+    {
+      "kind": "HeavyTank",
+      "faction": "Ru",
+      "file": "ru_t90m.hvm",
+      "source": "/home/qiruigao/military-model-assets/t90m/output/T90M_animated.glb",
+      "source_sha256": "2a7dcb0e365bbea89cf296c3491e0689b7b7f660004b72a84b8e9811e2fbff58",
+      "source_bytes": 7921376,
+      "body_triangles": 262270,
+      "turret_triangles": 58108,
+      "body_vertices": 261833,
+      "turret_vertices": 56571,
+      "pivot": [
+        0.325,
+        2.028,
+        -0.0
+      ],
+      "height": 4.9928,
+      "bytes": 7665424,
+      "triangles": 320378
+    },
+    {
+      "kind": "Ifv",
+      "faction": "Us",
+      "file": "us_m2a2.hvm",
+      "source": "/home/qiruigao/military-model-assets/m2a2/output/M2A2_animated.glb",
+      "source_sha256": "225647f56dabf41a414f640a550a059fa2d50e012f5b1ef5f03492522cfb7406",
+      "source_bytes": 3209892,
+      "body_triangles": 113300,
+      "turret_triangles": 12016,
+      "body_vertices": 127418,
+      "turret_vertices": 10664,
+      "pivot": [
+        0.169,
+        2.834,
+        0.286
+      ],
+      "height": 5.5645,
+      "bytes": 3160816,
+      "triangles": 125316
+    },
+    {
+      "kind": "Ifv",
+      "faction": "Ru",
+      "file": "ru_bmp2.hvm",
+      "source": "/home/qiruigao/military-model-assets/bmp2/output/BMP2_animated.glb",
+      "source_sha256": "eb07d0ad04e0aa9c85fb61874813e8cffa72523bb0083f18b02160cc612170b4",
+      "source_bytes": 5836432,
+      "body_triangles": 203888,
+      "turret_triangles": 26164,
+      "body_vertices": 208556,
+      "turret_vertices": 26226,
+      "pivot": [
+        -0.585,
+        2.028,
+        -0.0
+      ],
+      "height": 4.4723,
+      "bytes": 5578048,
+      "triangles": 230052
+    },
+    {
+      "kind": "CavalryIfv",
+      "faction": "Us",
+      "file": "us_m3a3.hvm",
+      "source": "/home/qiruigao/military-model-assets/m3a3/output/M3A3_animated.glb",
+      "source_sha256": "3fcc83967ca930e0628801fd9698b3f36a886c7b2a2416ca6834a1c8ddbb7505",
+      "source_bytes": 3137828,
+      "body_triangles": 91056,
+      "turret_triangles": 12860,
+      "body_vertices": 96022,
+      "turret_vertices": 11648,
+      "pivot": [
+        0.169,
+        2.899,
+        0.286
+      ],
+      "height": 5.6295,
+      "bytes": 2539072,
+      "triangles": 103916
+    },
+    {
+      "kind": "CavalryIfv",
+      "faction": "Ru",
+      "file": "ru_bmp3.hvm",
+      "source": "/home/qiruigao/military-model-assets/bmp3/output/BMP3_animated.glb",
+      "source_sha256": "9dc7ef8ea4a3d43dc467775f4fa9bf334e4da3b74e2566438b59af308a667c79",
+      "source_bytes": 5718552,
+      "body_triangles": 197632,
+      "turret_triangles": 20268,
+      "body_vertices": 210964,
+      "turret_vertices": 21680,
+      "pivot": [
+        0.13,
+        2.184,
+        -0.0
+      ],
+      "height": 5.3046,
+      "bytes": 5406568,
+      "triangles": 217900
+    },
+    {
+      "kind": "Scout",
+      "faction": "Us",
+      "file": "us_m1127.hvm",
+      "source": "/home/qiruigao/military-model-assets/m1127/output/M1127_animated.glb",
+      "source_sha256": "8ca13d02dfe325069187b1276660c6c7ca292810030a7bb6a05cb07902053b40",
+      "source_bytes": 3109556,
+      "body_triangles": 90406,
+      "turret_triangles": 6476,
+      "body_vertices": 104776,
+      "turret_vertices": 6168,
+      "pivot": [
+        0.364,
+        2.8925,
+        0.416
+      ],
+      "height": 4.9531,
+      "bytes": 2493952,
+      "triangles": 96882
+    },
+    {
+      "kind": "Scout",
+      "faction": "Ru",
+      "file": "ru_brdm2.hvm",
+      "source": "/home/qiruigao/military-model-assets/brdm2/output/BRDM2_animated.glb",
+      "source_sha256": "6b79d23fcadda0778a017f0526ad2b8c338a38108bac1733094d0a32ec57058b",
+      "source_bytes": 7005688,
+      "body_triangles": 211288,
+      "turret_triangles": 13684,
+      "body_vertices": 254377,
+      "turret_vertices": 9368,
+      "pivot": [
+        -0.208,
+        2.4375,
+        -0.0
+      ],
+      "height": 3.9663,
+      "bytes": 5864644,
+      "triangles": 224972
+    },
+    {
+      "kind": "HumveeHmg",
+      "faction": "Us",
+      "file": "us_humvee.hvm",
+      "source": "/home/qiruigao/military-model-assets/humvee/output/HUMVEE_animated.glb",
+      "source_sha256": "1a120110c36723aef7c24e49f27f119843db7af1ff9166bfa88b9e275cb4ec68",
+      "source_bytes": 2623668,
+      "body_triangles": 61570,
+      "turret_triangles": 8896,
+      "body_vertices": 74474,
+      "turret_vertices": 11720,
+      "pivot": [
+        -0.559,
+        2.6715,
+        -0.0
+      ],
+      "height": 3.9258,
+      "bytes": 1879960,
+      "triangles": 70466
+    },
+    {
+      "kind": "HumveeHmg",
+      "faction": "Ru",
+      "file": "ru_ural4320zu23.hvm",
+      "source": "/home/qiruigao/military-model-assets/ural4320zu23/output/URAL4320ZU23_animated.glb",
+      "source_sha256": "19c29112f05f20844676c74913984f66ca740f377fbd6460d8dadb7bc6e1ba8d",
+      "source_bytes": 12616812,
+      "body_triangles": 283302,
+      "turret_triangles": 23452,
+      "body_vertices": 448412,
+      "turret_vertices": 23680,
+      "pivot": [
+        -2.314,
+        2.184,
+        -0.0
+      ],
+      "height": 4.1723,
+      "bytes": 9346192,
+      "triangles": 306754
+    },
+    {
+      "kind": "AaMgv",
+      "faction": "Us",
+      "file": "us_mshorad.hvm",
+      "source": "/home/qiruigao/military-model-assets/mshorad/output/MSHORAD_animated.glb",
+      "source_sha256": "130ad7cb31adb5df54ff8a3b63b1065b270292ae6def2300936659fd06e8ccc4",
+      "source_bytes": 3741936,
+      "body_triangles": 105644,
+      "turret_triangles": 16040,
+      "body_vertices": 116330,
+      "turret_vertices": 16060,
+      "pivot": [
+        -1.846,
+        3.1005,
+        -0.0
+      ],
+      "height": 4.8618,
+      "bytes": 3048928,
+      "triangles": 121684
+    },
+    {
+      "kind": "AaMgv",
+      "faction": "Ru",
+      "file": "ru_bukm2.hvm",
+      "source": "/home/qiruigao/military-model-assets/bukm2/output/BUKM2_animated.glb",
+      "source_sha256": "db6fdb7c753f3b8b4f0a37e7821060858188896e329a4941ca9cf11b015e1fd3",
+      "source_bytes": 9103232,
+      "body_triangles": 261688,
+      "turret_triangles": 78610,
+      "body_vertices": 270758,
+      "turret_vertices": 100288,
+      "pivot": [
+        -0.234,
+        2.626,
+        -0.0
+      ],
+      "height": 5.0567,
+      "bytes": 8536168,
+      "triangles": 340298
+    },
+    {
+      "kind": "Truck",
+      "faction": "Us",
+      "file": "us_hemtt.hvm",
+      "source": "/home/qiruigao/military-model-assets/hemtt/output/HEMTT_animated.glb",
+      "source_sha256": "6bfbe8f2e68cdab720c5f5def8b3b8fe423c839d1bfefae3faae028d0e1d2df3",
+      "source_bytes": 4324228,
+      "body_triangles": 123917,
+      "turret_triangles": 0,
+      "body_vertices": 148661,
+      "turret_vertices": 0,
+      "pivot": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "height": 3.8843,
+      "bytes": 3270976,
+      "triangles": 123917
+    },
+    {
+      "kind": "Truck",
+      "faction": "Ru",
+      "file": "ru_ural5323.hvm",
+      "source": "/home/qiruigao/military-model-assets/ural5323/output/URAL5323_animated.glb",
+      "source_sha256": "e34a337d03f20362124157d01fe01cab2763d127bb8451911edcef64b377e3e1",
+      "source_bytes": 15276604,
+      "body_triangles": 373668,
+      "turret_triangles": 0,
+      "body_vertices": 573414,
+      "turret_vertices": 0,
+      "pivot": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "height": 4.4927,
+      "bytes": 11365024,
+      "triangles": 373668
+    },
+    {
+      "kind": "AaLauncher",
+      "faction": "Us",
+      "file": "us_avenger.hvm",
+      "source": "/home/qiruigao/military-model-assets/avenger/output/AVENGER_animated.glb",
+      "source_sha256": "7a80e204e23fad2c74edc563c8be2f96a3a82c9b135e8623d8643354946176ec",
+      "source_bytes": 4863000,
+      "body_triangles": 48908,
+      "turret_triangles": 62158,
+      "body_vertices": 60554,
+      "turret_vertices": 84166,
+      "pivot": [
+        -2.132,
+        1.5665,
+        -0.0
+      ],
+      "height": 4.0299,
+      "bytes": 3069472,
+      "triangles": 111066
+    },
+    {
+      "kind": "AaLauncher",
+      "faction": "Ru",
+      "file": "ru_tigrgibka.hvm",
+      "source": "/home/qiruigao/military-model-assets/tigrgibka/output/TIGRGIBKA_animated.glb",
+      "source_sha256": "cc3c6eb1d829f374f0c61a4d0c9dccf4248e09bbdd67ddad2613c2dbdc8d7421",
+      "source_bytes": 2121608,
+      "body_triangles": 56096,
+      "turret_triangles": 12992,
+      "body_vertices": 66134,
+      "turret_vertices": 8772,
+      "pivot": [
+        -0.936,
+        3.211,
+        -0.0
+      ],
+      "height": 4.6538,
+      "bytes": 1727968,
+      "triangles": 69088
+    },
+    {
+      "kind": "HumveeTow",
+      "faction": "Us",
+      "file": "us_humveetow.hvm",
+      "source": "/home/qiruigao/military-model-assets/humveetow/output/HUMVEETOW_animated.glb",
+      "source_sha256": "f3e9b8cd23e7eb85ce32139c0af6956bb4ce8c10a65cfb0d03d6e103b86840c4",
+      "source_bytes": 2424932,
+      "body_triangles": 59064,
+      "turret_triangles": 7500,
+      "body_vertices": 73842,
+      "turret_vertices": 5632,
+      "pivot": [
+        -0.585,
+        2.535,
+        -0.0
+      ],
+      "height": 3.835,
+      "bytes": 1752496,
+      "triangles": 66564
+    },
+    {
+      "kind": "HumveeTow",
+      "faction": "Ru",
+      "file": "ru_tigrkornet.hvm",
+      "source": "/home/qiruigao/military-model-assets/tigrkornet/output/TIGRKORNET_animated.glb",
+      "source_sha256": "e608ebe8353d0eccacf6eb402a90a6a7acb2e658478a8f38f87b7078b10d5e32",
+      "source_bytes": 2369268,
+      "body_triangles": 55144,
+      "turret_triangles": 27296,
+      "body_vertices": 66148,
+      "turret_vertices": 18016,
+      "pivot": [
+        -1.859,
+        3.653,
+        -0.0
+      ],
+      "height": 4.3967,
+      "bytes": 1999288,
+      "triangles": 82440
+    },
+    {
+      "kind": "HumveeJavelin",
+      "faction": "Us",
+      "file": "us_m1134.hvm",
+      "source": "/home/qiruigao/military-model-assets/m1134/output/M1134_animated.glb",
+      "source_sha256": "66bdcfcea37717f943eb0a56c7977e88405a382ce917b77328d6a50bdfd782ca",
+      "source_bytes": 3506252,
+      "body_triangles": 107706,
+      "turret_triangles": 6984,
+      "body_vertices": 115684,
+      "turret_vertices": 6508,
+      "pivot": [
+        -1.625,
+        3.757,
+        -0.0
+      ],
+      "height": 4.9531,
+      "bytes": 2842624,
+      "triangles": 114690
+    },
+    {
+      "kind": "HumveeJavelin",
+      "faction": "Ru",
+      "file": "ru_kornet9p162.hvm",
+      "source": "/home/qiruigao/military-model-assets/kornet9p162/output/KORNET9P162_animated.glb",
+      "source_sha256": "3cb2adbbc42a3063dadd70cc7f3df7e88de4bacdb9afa4b33548c67b30994729",
+      "source_bytes": 4811288,
+      "body_triangles": 177732,
+      "turret_triangles": 8032,
+      "body_vertices": 165258,
+      "turret_vertices": 6088,
+      "pivot": [
+        -0.65,
+        2.99,
+        -0.0
+      ],
+      "height": 3.9263,
+      "bytes": 4285360,
+      "triangles": 185764
+    },
+    {
+      "kind": "Howitzer",
+      "faction": "Us",
+      "file": "us_m777a2.hvm",
+      "source": "/home/qiruigao/military-model-assets/m777a2/output/M777A2_animated.glb",
+      "source_sha256": "c2d82220e68b6d487da8cd391414e30782e6cbf7b2978e7b31c4d7b3d4e660af",
+      "source_bytes": 1878148,
+      "body_triangles": 9180,
+      "turret_triangles": 59288,
+      "body_vertices": 10272,
+      "turret_vertices": 49845,
+      "pivot": [
+        -0.845,
+        0.845,
+        -0.0
+      ],
+      "height": 3.4656,
+      "bytes": 1543060,
+      "triangles": 68468
+    },
+    {
+      "kind": "Howitzer",
+      "faction": "Ru",
+      "file": "ru_msta2a65.hvm",
+      "source": "/home/qiruigao/military-model-assets/msta2a65/output/MSTA2A65_animated.glb",
+      "source_sha256": "b2be68b908109768ffa942ccc06444e3a301737f4c87a0bcb5f278933e93e531",
+      "source_bytes": 1211340,
+      "body_triangles": 25972,
+      "turret_triangles": 11766,
+      "body_vertices": 28502,
+      "turret_vertices": 11274,
+      "pivot": [
+        -0.13,
+        1.339,
+        -0.0
+      ],
+      "height": 4.1002,
+      "bytes": 930208,
+      "triangles": 37738
+    },
+    {
+      "kind": "Mortar",
+      "faction": "Us",
+      "file": "us_m1064a3.hvm",
+      "source": "/home/qiruigao/military-model-assets/m1064a3/output/M1064A3_animated.glb",
+      "source_sha256": "9944f87370fb9921cb8bbc11acbdeb081cd8de1590e0b6bb8bbaaf6c7e438817",
+      "source_bytes": 3729816,
+      "body_triangles": 134504,
+      "turret_triangles": 0,
+      "body_vertices": 142470,
+      "turret_vertices": 0,
+      "pivot": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "height": 3.8936,
+      "bytes": 3323728,
+      "triangles": 134504
+    },
+    {
+      "kind": "Mortar",
+      "faction": "Ru",
+      "file": "ru_nona2s9.hvm",
+      "source": "/home/qiruigao/military-model-assets/nona2s9/output/NONA2S9_animated.glb",
+      "source_sha256": "df039b1ce0719f2fb0d5348762010e6b5ef18161544ad0f8fec6ff5a6e80ffe3",
+      "source_bytes": 3351724,
+      "body_triangles": 193372,
+      "turret_triangles": 9554,
+      "body_vertices": 239544,
+      "turret_vertices": 9998,
+      "pivot": [
+        0.0,
+        2.041,
+        -0.0
+      ],
+      "height": 4.9009,
+      "bytes": 5429656,
+      "triangles": 202926
+    },
+    {
+      "kind": "AttackHeli",
+      "faction": "Us",
+      "file": "us_ah64d.hvm",
+      "source": "/home/qiruigao/military-model-assets/ah64d/output/AH64D_animated.glb",
+      "source_sha256": "b4e7f77261c4ed6345bdc50c6d6a9a55ba108f5463499a62a3bee1c546c3aee0",
+      "source_bytes": 3391244,
+      "body_triangles": 115926,
+      "turret_triangles": 0,
+      "body_vertices": 100539,
+      "turret_vertices": 0,
+      "pivot": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "height": 6.4351,
+      "bytes": 2597620,
+      "triangles": 115926
+    },
+    {
+      "kind": "AttackHeli",
+      "faction": "Ru",
+      "file": "ru_ka52.hvm",
+      "source": "/home/qiruigao/military-model-assets/ka52/output/KA52_animated.glb",
+      "source_sha256": "80c0e784e3244c3d416b38563b274ac390c812f5acd6fef220f6e0110c29b12a",
+      "source_bytes": 2270792,
+      "body_triangles": 80496,
+      "turret_triangles": 0,
+      "body_vertices": 68398,
+      "turret_vertices": 0,
+      "pivot": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "height": 6.4609,
+      "bytes": 1786768,
+      "triangles": 80496
+    },
+    {
+      "kind": "TransportHeli",
+      "faction": "Us",
+      "file": "us_mh6.hvm",
+      "source": "/home/qiruigao/military-model-assets/mh6/output/MH6_animated.glb",
+      "source_sha256": "5232c376739e8e87ca0d9d91563d437b7bf63dd7e9277090ac32f6ffc6250bd4",
+      "source_bytes": 1884168,
+      "body_triangles": 53444,
+      "turret_triangles": 0,
+      "body_vertices": 51108,
+      "turret_vertices": 0,
+      "pivot": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "height": 3.5332,
+      "bytes": 1254664,
+      "triangles": 53444
+    },
+    {
+      "kind": "TransportHeli",
+      "faction": "Ru",
+      "file": "ru_mi8amtsh.hvm",
+      "source": "/home/qiruigao/military-model-assets/mi8amtsh/output/MI8AMTSH_animated.glb",
+      "source_sha256": "10b73e1b8b4af213ce48cb51a4e3d165f11895e5a051738367343f6bc386aa56",
+      "source_bytes": 2623924,
+      "body_triangles": 99944,
+      "turret_triangles": 0,
+      "body_vertices": 77585,
+      "turret_vertices": 0,
+      "pivot": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "height": 5.9214,
+      "bytes": 2130388,
+      "triangles": 99944
+    },
+    {
+      "kind": "HeavyTransportHeli",
+      "faction": "Us",
+      "file": "us_mh47g.hvm",
+      "source": "/home/qiruigao/military-model-assets/mh47g/output/MH47G_animated.glb",
+      "source_sha256": "29080a3f5a5ad71b49d3112f952de2a5234a92b08aa13a038a025b9109faeb0b",
+      "source_bytes": 3442544,
+      "body_triangles": 127086,
+      "turret_triangles": 0,
+      "body_vertices": 108336,
+      "turret_vertices": 0,
+      "pivot": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "height": 7.3516,
+      "bytes": 2825104,
+      "triangles": 127086
+    },
+    {
+      "kind": "HeavyTransportHeli",
+      "faction": "Ru",
+      "file": "ru_mi35m.hvm",
+      "source": "/home/qiruigao/military-model-assets/mi35m/output/MI35M_animated.glb",
+      "source_sha256": "207472006edc605d8e04b3150612e318053e24ce6fd192e06b171528890e64f4",
+      "source_bytes": 4012432,
+      "body_triangles": 154220,
+      "turret_triangles": 0,
+      "body_vertices": 124182,
+      "turret_vertices": 0,
+      "pivot": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "height": 5.1611,
+      "bytes": 3340864,
+      "triangles": 154220
+    }
+  ]
+}

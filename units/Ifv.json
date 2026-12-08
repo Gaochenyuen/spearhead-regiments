@@ -1,0 +1,83 @@
+{
+  "id": "Ifv",
+  "order": 11,
+  "class": "ground",
+  "name": "步兵战车",
+  "recruitable": true,
+  "ru": {
+    "recruit_cost": 18
+  },
+  "stats": {
+    "action_count": 2,
+    "armor": 2,
+    "attack": 2,
+    "attack_cost": 1,
+    "capacity": 2,
+    "cargo_weight": 0,
+    "concealment": 1,
+    "evasion_pct": 100,
+    "hit_rate": 80,
+    "max_aa_ammo": 0,
+    "max_ammo": 30,
+    "max_hp": 2,
+    "max_missile_ammo": 2,
+    "movement": 3,
+    "range": 4,
+    "recruit_cost": 20,
+    "survivability": 60,
+    "value": 4,
+    "vision": 5
+  },
+  "targets": {
+    "air": false,
+    "ground": true
+  },
+  "token": "ifv",
+  "rules": {
+    "logistics_value": 4,
+    "tow": true,
+    "accepts": [
+      "infantry",
+      "towed"
+    ],
+    "primary": {
+      "name": "主武器",
+      "direct_vehicle_gun": true,
+      "efficient_autocannon": true,
+      "efficient_range_pct": 50,
+      "long_range_deflect_pct": 150
+    },
+    "secondary": {
+      "name": "TOW导弹",
+      "attack": 4,
+      "range": 9,
+      "hit_rate": 90,
+      "vehicles_only": true
+    },
+    "legacy_cargo": {
+      "weight": 3,
+      "replacement": "mech_infantry@extended+gpmg",
+      "hp": 2
+    },
+    "ai_roles": [
+      [
+        "AntiArmor",
+        0.35
+      ],
+      [
+        "AntiInfantry",
+        0.6
+      ],
+      [
+        "Line",
+        0.5
+      ]
+    ]
+  },
+  "ru_rules": {
+    "secondary": {
+      "range": 8,
+      "hit_rate": 85
+    }
+  }
+}

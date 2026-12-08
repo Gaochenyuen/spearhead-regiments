@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "terrain": {
+    "water": [
+      48,
+      74,
+      78
+    ],
+    "rock": [
+      126,
+      122,
+      112
+    ],
+    "forest": [
+      70,
+      98,
+      58
+    ],
+    "building": [
+      150,
+      140,
+      116
+    ],
+    "road": [
+      92,
+      90,
+      86
+    ],
+    "plain_light": [
+      96,
+      112,
+      68
+    ],
+    "plain_dry": [
+      122,
+      122,
+      78
+    ],
+    "plain": [
+      80,
+      98,
+      60
+    ]
+  },
+  "buildings": {
+    "residential": [
+      "buildings/residential_wall_a.png",
+      "buildings/residential_wall_b.png",
+      "buildings/residential_roof_a.png",
+      "buildings/residential_roof_b.png"
+    ],
+    "hospital": [
+      "buildings/hospital_wall_a.png",
+      "buildings/hospital_wall_b.png",
+      "buildings/hospital_roof_a.png",
+      "buildings/hospital_roof_b.png"
+    ],
+    "school": [
+      "buildings/school_wall_a.png",
+      "buildings/school_wall_b.png",
+      "buildings/school_roof_a.png",
+      "buildings/school_roof_b.png"
+    ],
+    "government": [
+      "buildings/government_wall_a.png",
+      "buildings/government_wall_b.png",
+      "buildings/government_roof_a.png",
+      "buildings/government_roof_b.png"
+    ],
+    "mall": [
+      "buildings/mall_wall_a.png",
+      "buildings/mall_wall_b.png",
+      "buildings/mall_roof_a.png",
+      "buildings/mall_roof_b.png"
+    ],
+    "warehouse": [
+      "buildings/warehouse_wall_a.png",
+      "buildings/warehouse_wall_b.png",
+      "buildings/warehouse_roof_a.png",
+      "buildings/warehouse_roof_b.png"
+    ]
+  }
+}

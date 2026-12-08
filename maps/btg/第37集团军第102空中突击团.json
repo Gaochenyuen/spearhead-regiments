@@ -1,0 +1,93 @@
+{
+  "kind": "battalion",
+  "name": "第37集团军第102空中突击团",
+  "description": "执行战略突击任务，机降控制并坚守关键据点",
+  "preset": "空中突击战斗群.json",
+  "formations": [
+    {
+      "formation_id": "light_infantry_company",
+      "name": "",
+      "count": 4
+    },
+    {
+      "formation_id": "attack_helicopters",
+      "name": "",
+      "count": 1
+    },
+    {
+      "formation_id": "heavy_equipments",
+      "name": "",
+      "count": 1
+    },
+    {
+      "formation_id": "heavy_airborne_company",
+      "name": "",
+      "count": 2
+    },
+    {
+      "formation_id": "special_forces_company",
+      "name": "",
+      "count": 1
+    },
+    {
+      "formation_id": "support_artillery_company",
+      "name": "",
+      "count": 1
+    },
+    {
+      "formation_id": "light_mh_company",
+      "name": "",
+      "count": 1
+    },
+    {
+      "formation_id": "heavy_mh_company",
+      "name": "",
+      "count": 1
+    },
+    {
+      "formation_id": "mortar_platoon",
+      "name": "",
+      "count": 2
+    },
+    {
+      "formation_id": "howitzer_platoon",
+      "name": "",
+      "count": 2
+    },
+    {
+      "formation_id": "anti_tank_platoon",
+      "name": "",
+      "count": 2
+    },
+    {
+      "formation_id": "air_defense_platoon",
+      "name": "",
+      "count": 2
+    },
+    {
+      "formation_id": "logistics_platoon",
+      "name": "",
+      "count": 2
+    },
+    {
+      "formation_id": "drone_recon_platoon",
+      "name": "",
+      "count": 2
+    },
+    {
+      "formation_id": "hmg_platoon",
+      "name": "",
+      "count": 2
+    },
+    {
+      "formation_id": "transport_heli_platoon",
+      "name": "",
+      "count": 2
+    },
+    {
+      "formation_id": "heavy_transport_heli_platoon",
+      "name": "",
+      "count": 2
+    }
+  ]
+}

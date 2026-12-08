@@ -1,0 +1,54 @@
+{
+  "id": "Apc",
+  "order": 12,
+  "class": "ground",
+  "name": "装甲运兵车",
+  "recruitable": true,
+  "stats": {
+    "action_count": 2,
+    "armor": 2,
+    "attack": 2,
+    "attack_cost": 1,
+    "capacity": 2,
+    "cargo_weight": 0,
+    "concealment": 1,
+    "evasion_pct": 100,
+    "hit_rate": 80,
+    "max_aa_ammo": 0,
+    "max_ammo": 12,
+    "max_hp": 2,
+    "max_missile_ammo": 0,
+    "movement": 4,
+    "range": 4,
+    "recruit_cost": 12,
+    "survivability": 70,
+    "value": 3,
+    "vision": 5
+  },
+  "targets": {
+    "air": true,
+    "ground": true
+  },
+  "token": "apc",
+  "rules": {
+    "logistics_value": 3,
+    "accepts": [
+      "infantry"
+    ],
+    "primary": {
+      "name": "重机枪",
+      "direct_vehicle_gun": true,
+      "heavy_mg": true
+    },
+    "ai_roles": [
+      [
+        "AntiInfantry",
+        0.55
+      ],
+      [
+        "Line",
+        0.45
+      ]
+    ]
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "id": "WeaponsSquad",
+  "order": 7,
+  "class": "infantry",
+  "name": "武器班",
+  "recruitable": true,
+  "stats": {
+    "action_count": 2,
+    "armor": 0,
+    "attack": 1,
+    "attack_cost": 1,
+    "capacity": 0,
+    "cargo_weight": 2,
+    "concealment": 2,
+    "evasion_pct": 100,
+    "hit_rate": 80,
+    "max_aa_ammo": 6,
+    "max_ammo": 10,
+    "max_hp": 2,
+    "max_missile_ammo": 4,
+    "movement": 1,
+    "range": 3,
+    "recruit_cost": 16,
+    "survivability": 50,
+    "value": 6,
+    "vision": 4
+  },
+  "targets": {
+    "air": false,
+    "ground": true
+  },
+  "token": "weapons_squad",
+  "rules": {
+    "logistics_value": 2,
+    "cargo_class": "infantry",
+    "primary": {
+      "name": "中型机枪",
+      "heavy_mg": true,
+      "fixed_double_chance": 40,
+      "suppression": 100
+    },
+    "secondary": {
+      "name": "Javelin导弹",
+      "attack": 5,
+      "range": 5,
+      "hit_rate": 90,
+      "vehicles_only": true
+    },
+    "tertiary": {
+      "name": "榴弹发射器",
+      "attack": 2,
+      "range": 5,
+      "hit_rate": 80,
+      "needs_setup": true,
+      "heavy_mg": true,
+      "no_heavy_damage": true
+    },
+    "ai_roles": [
+      [
+        "AntiInfantry",
+        1.0
+      ],
+      [
+        "AntiArmor",
+        0.4
+      ],
+      [
+        "Line",
+        0.5
+      ]
+    ]
+  },
+  "ru_rules": {
+    "secondary": {
+      "range": 6
+    }
+  }
+}

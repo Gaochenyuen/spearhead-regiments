@@ -1,0 +1,125 @@
+{
+  "home": {
+    "badge": "NATIVE BEVY 3D · RUST",
+    "title": "矛头部队",
+    "subtitle": "SPEARHEAD REGIMENTS · 3D",
+    "description": "现代战争 · 回合制战术",
+    "sidebar_percent": 42,
+    "sidebar_min_width": 560
+  },
+  "menu": [
+    {
+      "label": "战役模式 · 选择地图",
+      "action": "OpenCampaign",
+      "style": "Primary"
+    },
+    {
+      "label": "征途模式",
+      "action": "OpenJourneys",
+      "style": "Primary"
+    },
+    {
+      "label": "故事模式",
+      "action": "OpenStories",
+      "style": "Primary"
+    },
+    {
+      "label": "试验模式",
+      "action": {
+        "Start": "TestMode"
+      },
+      "style": "Normal"
+    },
+    {
+      "label": "回放日志 · 观看战斗记录",
+      "action": "OpenReplayLogs",
+      "style": "Normal"
+    },
+    {
+      "label": "继续快速存档",
+      "action": "Continue",
+      "style": "Normal"
+    },
+    {
+      "label": "读取征途 / 故事进度",
+      "action": "RunLoad",
+      "style": "Normal"
+    },
+    {
+      "label": "装备体系：{scheme}",
+      "action": "CycleModelScheme",
+      "style": "Normal"
+    },
+    {
+      "label": "操作与规则",
+      "action": "ToggleHelp",
+      "style": "Ghost"
+    },
+    {
+      "label": "设置",
+      "action": "ToggleSettings",
+      "style": "Ghost"
+    }
+  ],
+  "toolbar": [
+    {
+      "label": "菜单",
+      "action": "TogglePause",
+      "style": "Ghost"
+    },
+    {
+      "label": "存",
+      "action": "Save",
+      "style": "Ghost"
+    },
+    {
+      "label": "读",
+      "action": "LoadQuick",
+      "style": "Ghost"
+    },
+    {
+      "label": "日志",
+      "action": "ToggleLog",
+      "style": "Ghost"
+    },
+    {
+      "label": "帮助",
+      "action": "ToggleHelp",
+      "style": "Ghost"
+    },
+    {
+      "label": "开战",
+      "action": {
+        "Game": "FinishDeploy"
+      },
+      "style": "Primary"
+    },
+    {
+      "label": "结束回合",
+      "action": {
+        "Game": "EndTurn"
+      },
+      "style": "Primary"
+    }
+  ],
+  "action_bar": [
+    {
+      "label": "招募",
+      "hint": "D · 编成 / 补充部队",
+      "test_label": "放置",
+      "test_hint": "D · 免费放置双方单位",
+      "action": {
+        "Game": "ToggleRecruit"
+      },
+      "tone": "accent"
+    },
+    {
+      "label": "支援",
+      "hint": "G · 炮兵 / 空中支援",
+      "action": {
+        "Game": "ToggleSupportPanel"
+      },
+      "tone": "warning"
+    }
+  ]
+}

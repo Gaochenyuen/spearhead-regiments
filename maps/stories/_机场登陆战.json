@@ -1,0 +1,90 @@
+{
+  "name": "\b机场登陆战",
+  "description": "作为先头部队，攻占敌国海滨机场并巩固阵地",
+  "battalion": "第37集团军第102空中突击团.json",
+  "stages": [
+    {
+      "map": "maps/空中突袭滨海机场.json",
+      "logistics": 60,
+      "description": "控制机场，让后续友军得以机降到战场上",
+      "enabled": {
+        "air_defense_platoon": 1,
+        "anti_tank_platoon": 1,
+        "heavy_airborne_company": 0,
+        "heavy_equipments": 0,
+        "howitzer_platoon": 0,
+        "logistics_platoon": 0,
+        "mortar_platoon": 0,
+        "support_artillery_company": 0
+      },
+      "waves": [
+        {
+          "turn": 1,
+          "companies": 5,
+          "supports": 6
+        }
+      ]
+    },
+    {
+      "map": "maps/坚守机场.json",
+      "logistics": 40,
+      "description": "与第一批空降到机场上的友军一起抵挡敌军的反扑",
+      "enabled": {
+        "heavy_equipments": 0,
+        "howitzer_platoon": 1,
+        "logistics_platoon": 0,
+        "mortar_platoon": 1,
+        "support_artillery_company": 0
+      },
+      "waves": [
+        {
+          "turn": 1,
+          "companies": 8,
+          "supports": 10
+        }
+      ]
+    },
+    {
+      "map": "maps/坚守机场_夜晚_.json",
+      "logistics": 40,
+      "description": "坚守机场，抵挡敌军的夜间突袭",
+      "enabled": {
+        "heavy_equipments": 0,
+        "howitzer_platoon": 1,
+        "logistics_platoon": 0,
+        "mortar_platoon": 1,
+        "support_artillery_company": 0
+      },
+      "waves": [
+        {
+          "turn": 1,
+          "companies": 8,
+          "supports": 10
+        }
+      ]
+    },
+    {
+      "map": "maps/突袭河畔小镇.json",
+      "logistics": 0,
+      "description": "利用空运抵达的重型装备向内陆挺进，夺取战略要地",
+      "enabled": {},
+      "waves": [
+        {
+          "turn": 1,
+          "companies": 2,
+          "supports": 4
+        },
+        {
+          "turn": 5,
+          "companies": 2,
+          "supports": 4
+        },
+        {
+          "turn": 10,
+          "companies": 2,
+          "supports": 4
+        }
+      ]
+    }
+  ]
+}

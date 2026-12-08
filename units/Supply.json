@@ -1,0 +1,43 @@
+{
+  "id": "Supply",
+  "order": 29,
+  "class": "ground",
+  "name": "补给",
+  "recruitable": true,
+  "stats": {
+    "action_count": 2,
+    "armor": 1,
+    "attack": 0,
+    "attack_cost": 1,
+    "capacity": 0,
+    "cargo_weight": 3,
+    "concealment": 1,
+    "evasion_pct": 100,
+    "hit_rate": 0,
+    "max_aa_ammo": 0,
+    "max_ammo": 5,
+    "max_hp": 1,
+    "max_missile_ammo": 0,
+    "movement": 0,
+    "range": 0,
+    "recruit_cost": 15,
+    "survivability": 80,
+    "value": 3,
+    "vision": 0
+  },
+  "targets": {
+    "air": false,
+    "ground": false
+  },
+  "token": "supply",
+  "rules": {
+    "logistics_value": 3,
+    "supplies": true,
+    "cargo_class": "supply",
+    "primary": {
+      "name": "主武器",
+      "direct_vehicle_gun": true
+    },
+    "ai_roles": []
+  }
+}

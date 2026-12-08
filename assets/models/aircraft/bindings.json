@@ -1,0 +1,10 @@
+{
+  "us": [
+    "us_a10.hvm",
+    "us_f16.hvm"
+  ],
+  "ru": [
+    "ru_su25.hvm",
+    "ru_su34.hvm"
+  ]
+}

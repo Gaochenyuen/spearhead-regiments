@@ -1,0 +1,74 @@
+{
+  "id": "CavalryIfv",
+  "order": 13,
+  "class": "ground",
+  "name": "装甲骑兵战车",
+  "recruitable": true,
+  "ru": {
+    "attack": 3,
+    "capacity": 2,
+    "recruit_cost": 18
+  },
+  "ru_name": "先进步兵战车",
+  "stats": {
+    "action_count": 2,
+    "armor": 2,
+    "attack": 2,
+    "attack_cost": 1,
+    "capacity": 1,
+    "cargo_weight": 0,
+    "concealment": 1,
+    "evasion_pct": 100,
+    "hit_rate": 80,
+    "max_aa_ammo": 0,
+    "max_ammo": 30,
+    "max_hp": 2,
+    "max_missile_ammo": 8,
+    "movement": 3,
+    "range": 4,
+    "recruit_cost": 20,
+    "survivability": 60,
+    "value": 4,
+    "vision": 8
+  },
+  "targets": {
+    "air": false,
+    "ground": true
+  },
+  "token": "cavalry_ifv",
+  "rules": {
+    "logistics_value": 5,
+    "tow": true,
+    "shields": 8,
+    "accepts": [
+      "infantry"
+    ],
+    "primary": {
+      "name": "主武器",
+      "direct_vehicle_gun": true,
+      "efficient_autocannon": true,
+      "efficient_range_pct": 50,
+      "long_range_deflect_pct": 150
+    },
+    "secondary": {
+      "name": "反坦克导弹",
+      "attack": 4,
+      "range": 9,
+      "hit_rate": 90,
+      "vehicles_only": true
+    },
+    "ai_roles": [
+      [
+        "AntiArmor",
+        1.0
+      ]
+    ]
+  },
+  "ru_rules": {
+    "secondary": {
+      "range": 8,
+      "hit_rate": 85
+    },
+    "shields": 0
+  }
+}

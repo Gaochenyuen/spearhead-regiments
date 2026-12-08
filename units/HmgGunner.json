@@ -1,0 +1,52 @@
+{
+  "id": "HmgGunner",
+  "order": 25,
+  "class": "infantry",
+  "name": "重机枪手",
+  "recruitable": true,
+  "stats": {
+    "action_count": 2,
+    "armor": 0,
+    "attack": 2,
+    "attack_cost": 1,
+    "capacity": 0,
+    "cargo_weight": 1,
+    "concealment": 2,
+    "evasion_pct": 100,
+    "hit_rate": 80,
+    "max_aa_ammo": 0,
+    "max_ammo": 8,
+    "max_hp": 1,
+    "max_missile_ammo": 0,
+    "movement": 1,
+    "range": 4,
+    "recruit_cost": 8,
+    "survivability": 50,
+    "value": 8,
+    "vision": 4
+  },
+  "targets": {
+    "air": true,
+    "ground": true
+  },
+  "token": "hmg_gunner",
+  "rules": {
+    "logistics_value": 1,
+    "cargo_class": "infantry",
+    "primary": {
+      "name": "主武器",
+      "needs_setup": true,
+      "heavy_mg": true
+    },
+    "ai_roles": [
+      [
+        "AntiInfantry",
+        0.9
+      ],
+      [
+        "Line",
+        0.6
+      ]
+    ]
+  }
+}

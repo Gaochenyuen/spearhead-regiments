@@ -1,0 +1,50 @@
+{
+  "id": "Truck",
+  "order": 17,
+  "class": "ground",
+  "name": "卡车",
+  "recruitable": true,
+  "stats": {
+    "action_count": 2,
+    "armor": 1,
+    "attack": 0,
+    "attack_cost": 1,
+    "capacity": 9,
+    "cargo_weight": 0,
+    "concealment": 1,
+    "evasion_pct": 100,
+    "hit_rate": 0,
+    "max_aa_ammo": 0,
+    "max_ammo": 0,
+    "max_hp": 1,
+    "max_missile_ammo": 0,
+    "movement": 4,
+    "range": 0,
+    "recruit_cost": 8,
+    "survivability": 80,
+    "value": 3,
+    "vision": 4
+  },
+  "targets": {
+    "air": false,
+    "ground": false
+  },
+  "token": "truck",
+  "rules": {
+    "logistics_value": 2,
+    "accepts": [
+      "infantry",
+      "supply",
+      "towed"
+    ],
+    "primary": {
+      "name": "主武器"
+    },
+    "ai_roles": [
+      [
+        "Transport",
+        1.0
+      ]
+    ]
+  }
+}

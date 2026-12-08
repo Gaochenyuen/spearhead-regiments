@@ -1,0 +1,271 @@
+{
+  "us": [
+    {
+      "name": "机械化步兵排",
+      "variant": "Ifv",
+      "groups": [
+        {
+          "count": 3,
+          "kind": "Ifv",
+          "cargo": [
+            {"MechInfantry": {"m": "ExtendedRocket", "n": "Gpmg"}}
+          ]
+        },
+        {
+          "count": 1,
+          "kind": "Ifv",
+          "cargo": [
+            "WeaponsSquad"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "机械化步兵排",
+      "variant": "Apc",
+      "groups": [
+        {
+          "count": 3,
+          "kind": "Apc",
+          "cargo": [
+            {"MechInfantry": {"m": "ExtendedRocket", "n": "Gpmg"}}
+          ]
+        },
+        {
+          "count": 1,
+          "kind": "Apc",
+          "cargo": [
+            "WeaponsSquad"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "武器排",
+      "variant": "Ifv",
+      "groups": [
+        {
+          "count": 2,
+          "kind": "Ifv",
+          "cargo": [
+            "MortarSquad"
+          ]
+        },
+        {
+          "count": 2,
+          "kind": "Ifv",
+          "cargo": [
+            "Javelin",
+            "Javelin"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "武器排",
+      "variant": "Apc",
+      "groups": [
+        {
+          "count": 2,
+          "kind": "Apc",
+          "cargo": [
+            "MortarSquad"
+          ]
+        },
+        {
+          "count": 2,
+          "kind": "Apc",
+          "cargo": [
+            "Javelin",
+            "Javelin"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "坦克排",
+      "variant": null,
+      "groups": [
+        {
+          "count": 4,
+          "kind": "HeavyTank",
+          "cargo": []
+        }
+      ]
+    },
+    {
+      "name": "装甲侦察排",
+      "variant": null,
+      "groups": [
+        {
+          "count": 4,
+          "kind": "CavalryIfv",
+          "cargo": [
+            "Sniper"
+          ]
+        },
+        {
+          "count": 2,
+          "kind": "Mortar",
+          "cargo": []
+        }
+      ]
+    },
+    {
+      "name": "轻型突击排",
+      "variant": null,
+      "groups": [
+        {
+          "count": 2,
+          "kind": "HumveeTow",
+          "cargo": []
+        },
+        {
+          "count": 2,
+          "kind": "HumveeHmg",
+          "cargo": []
+        }
+      ]
+    }
+  ],
+  "ru": [
+    {
+      "name": "机械化步兵排",
+      "variant": "Ifv",
+      "groups": [
+        {
+          "count": 3,
+          "kind": "Ifv",
+          "cargo": [
+            {"MechInfantry": {"m": "ExtendedRocket", "n": "Gpmg"}}
+          ]
+        }
+      ]
+    },
+    {
+      "name": "机械化步兵排",
+      "variant": "CavalryIfv",
+      "groups": [
+        {
+          "count": 3,
+          "kind": "CavalryIfv",
+          "cargo": [
+            {"MechInfantry": {"m": "ExtendedRocket", "n": "Gpmg"}}
+          ]
+        }
+      ]
+    },
+    {
+      "name": "机械化步兵排",
+      "variant": "Apc",
+      "groups": [
+        {
+          "count": 3,
+          "kind": "Apc",
+          "cargo": [
+            {"MechInfantry": {"m": "ExtendedRocket", "n": "Gpmg"}}
+          ]
+        }
+      ]
+    },
+    {
+      "name": "火力支援排",
+      "variant": "Ifv",
+      "groups": [
+        {
+          "count": 2,
+          "kind": "Ifv",
+          "cargo": [
+            "MortarSquad"
+          ]
+        },
+        {
+          "count": 2,
+          "kind": "Ifv",
+          "cargo": [
+            "Grenadier",
+            "Grenadier"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "火力支援排",
+      "variant": "CavalryIfv",
+      "groups": [
+        {
+          "count": 2,
+          "kind": "CavalryIfv",
+          "cargo": [
+            "MortarSquad"
+          ]
+        },
+        {
+          "count": 2,
+          "kind": "CavalryIfv",
+          "cargo": [
+            "Grenadier",
+            "Grenadier"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "火力支援排",
+      "variant": "Apc",
+      "groups": [
+        {
+          "count": 2,
+          "kind": "Apc",
+          "cargo": [
+            "MortarSquad"
+          ]
+        },
+        {
+          "count": 2,
+          "kind": "Apc",
+          "cargo": [
+            "Grenadier",
+            "Grenadier"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "反坦克排",
+      "variant": null,
+      "groups": [
+        {
+          "count": 2,
+          "kind": "Apc",
+          "cargo": [
+            "Javelin",
+            "Atgm"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "坦克排",
+      "variant": "Tank",
+      "groups": [
+        {
+          "count": 3,
+          "kind": "Tank",
+          "cargo": []
+        }
+      ]
+    },
+    {
+      "name": "坦克排",
+      "variant": "HeavyTank",
+      "groups": [
+        {
+          "count": 3,
+          "kind": "HeavyTank",
+          "cargo": []
+        }
+      ]
+    }
+  ]
+}

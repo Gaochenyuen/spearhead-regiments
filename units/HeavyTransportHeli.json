@@ -1,0 +1,58 @@
+{
+  "id": "HeavyTransportHeli",
+  "order": 22,
+  "class": "air",
+  "name": "重型运输直升机",
+  "recruitable": true,
+  "ru": {
+    "armor": 2,
+    "vision": 8
+  },
+  "stats": {
+    "action_count": 2,
+    "armor": 1,
+    "attack": 0,
+    "attack_cost": 1,
+    "capacity": 8,
+    "cargo_weight": 0,
+    "concealment": 1,
+    "evasion_pct": 100,
+    "hit_rate": 0,
+    "max_aa_ammo": 0,
+    "max_ammo": 0,
+    "max_hp": 2,
+    "max_missile_ammo": 0,
+    "movement": 10,
+    "range": 0,
+    "recruit_cost": 20,
+    "survivability": 50,
+    "value": 3,
+    "vision": 9
+  },
+  "targets": {
+    "air": false,
+    "ground": false
+  },
+  "token": "heavy_transport_heli",
+  "rules": {
+    "logistics_value": 6,
+    "airlift": true,
+    "flares": 3,
+    "flare_hit_pct": 60,
+    "accepts": [
+      "infantry",
+      "towed",
+      "supply",
+      "equipment"
+    ],
+    "primary": {
+      "name": "主武器"
+    },
+    "ai_roles": [
+      [
+        "Transport",
+        0.5
+      ]
+    ]
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "id": "HumveeJavelin",
+  "order": 16,
+  "class": "ground",
+  "name": "反坦克装甲车",
+  "recruitable": true,
+  "stats": {
+    "action_count": 2,
+    "armor": 2,
+    "attack": 5,
+    "attack_cost": 1,
+    "capacity": 0,
+    "cargo_weight": 6,
+    "concealment": 1,
+    "evasion_pct": 100,
+    "hit_rate": 90,
+    "max_aa_ammo": 0,
+    "max_ammo": 8,
+    "max_hp": 2,
+    "max_missile_ammo": 0,
+    "movement": 4,
+    "range": 5,
+    "recruit_cost": 20,
+    "survivability": 70,
+    "value": 5,
+    "vision": 4
+  },
+  "targets": {
+    "air": false,
+    "ground": true
+  },
+  "token": "humvee_javelin",
+  "rules": {
+    "logistics_value": 3,
+    "light_vehicle": true,
+    "primary": {
+      "name": "主武器",
+      "vehicles_only": true,
+      "direct_vehicle_gun": true
+    },
+    "ai_roles": [
+      [
+        "AntiArmor",
+        0.85
+      ]
+    ]
+  }
+}

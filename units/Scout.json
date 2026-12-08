@@ -1,0 +1,62 @@
+{
+  "id": "Scout",
+  "order": 0,
+  "class": "ground",
+  "name": "侦察战车",
+  "recruitable": true,
+  "ru": {
+    "armor": 1,
+    "hit_rate": 75,
+    "max_ammo": 8,
+    "max_hp": 1,
+    "movement": 4,
+    "vision": 7
+  },
+  "stats": {
+    "action_count": 3,
+    "armor": 2,
+    "attack": 2,
+    "attack_cost": 1,
+    "capacity": 0,
+    "cargo_weight": 7,
+    "concealment": 1,
+    "evasion_pct": 100,
+    "hit_rate": 80,
+    "max_aa_ammo": 0,
+    "max_ammo": 6,
+    "max_hp": 2,
+    "max_missile_ammo": 0,
+    "movement": 3,
+    "range": 4,
+    "recruit_cost": 10,
+    "survivability": 70,
+    "value": 5,
+    "vision": 8
+  },
+  "targets": {
+    "air": false,
+    "ground": true
+  },
+  "token": "scout",
+  "rules": {
+    "logistics_value": 3,
+    "night_vision": true,
+    "primary": {
+      "name": "主武器",
+      "direct_vehicle_gun": true,
+      "efficient_autocannon": true,
+      "efficient_range_pct": 50,
+      "long_range_deflect_pct": 150
+    },
+    "ai_roles": [
+      [
+        "Recon",
+        1.0
+      ],
+      [
+        "AntiArmor",
+        0.25
+      ]
+    ]
+  }
+}

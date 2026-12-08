@@ -1,0 +1,22 @@
+[package]
+name = "hexfield-render"
+version = "0.1.0"
+edition = "2021"
+description = "Generic Bevy 3D hex-world presentation engine: terrain, models, fog, markers, effects, declarative UI. Game-agnostic."
+
+[lib]
+crate-type = ["rlib"]
+
+[features]
+default = ["military-models"]
+# 内置程序化军事模型包（坦克/步战车/步兵/建筑…）。其他游戏可关闭并注册自己的模型。
+military-models = []
+
+[dependencies]
+bevy = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+image = { version = "0.25", default-features = false, features = ["png"] }
+blake3 = "1"
+bytemuck = "1"
+hexfield-ops = { workspace = true }

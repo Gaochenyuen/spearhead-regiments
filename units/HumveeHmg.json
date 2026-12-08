@@ -1,0 +1,59 @@
+{
+  "id": "HumveeHmg",
+  "order": 14,
+  "class": "ground",
+  "name": "重机枪汽车",
+  "recruitable": true,
+  "ru": {
+    "max_ammo": 24
+  },
+  "stats": {
+    "action_count": 2,
+    "armor": 1,
+    "attack": 2,
+    "attack_cost": 1,
+    "capacity": 0,
+    "cargo_weight": 6,
+    "concealment": 1,
+    "evasion_pct": 100,
+    "hit_rate": 80,
+    "max_aa_ammo": 0,
+    "max_ammo": 12,
+    "max_hp": 1,
+    "max_missile_ammo": 0,
+    "movement": 4,
+    "range": 4,
+    "recruit_cost": 12,
+    "survivability": 80,
+    "value": 4,
+    "vision": 4
+  },
+  "targets": {
+    "air": true,
+    "ground": true
+  },
+  "token": "humvee_hmg",
+  "rules": {
+    "logistics_value": 3,
+    "light_vehicle": true,
+    "primary": {
+      "name": "主武器",
+      "direct_vehicle_gun": true,
+      "heavy_mg": true
+    },
+    "ai_roles": [
+      [
+        "AntiInfantry",
+        0.9
+      ],
+      [
+        "AntiAir",
+        0.3
+      ],
+      [
+        "Line",
+        0.5
+      ]
+    ]
+  }
+}

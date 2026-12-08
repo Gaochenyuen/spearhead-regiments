@@ -1,0 +1,61 @@
+{
+  "id": "MechInfantry",
+  "order": 6,
+  "class": "infantry",
+  "name": "机械化步兵班",
+  "recruitable": true,
+  "stats": {
+    "action_count": 3,
+    "armor": 0,
+    "attack": 1,
+    "attack_cost": 1,
+    "capacity": 0,
+    "cargo_weight": 2,
+    "concealment": 2,
+    "evasion_pct": 100,
+    "hit_rate": 80,
+    "max_aa_ammo": 8,
+    "max_ammo": 10,
+    "max_hp": 2,
+    "max_missile_ammo": 4,
+    "movement": 1,
+    "range": 2,
+    "recruit_cost": 6,
+    "survivability": 50,
+    "value": 5,
+    "vision": 4
+  },
+  "targets": {
+    "air": false,
+    "ground": true
+  },
+  "token": "mech_infantry",
+  "rules": {
+    "logistics_value": 2,
+    "configurable_loadout": true,
+    "cargo_class": "infantry",
+    "primary": {
+      "name": "步枪"
+    },
+    "secondary": {
+      "name": "火箭筒"
+    },
+    "tertiary": {
+      "name": "通用机枪"
+    },
+    "ai_roles": [
+      [
+        "AntiArmor",
+        0.55
+      ],
+      [
+        "AntiInfantry",
+        0.65
+      ],
+      [
+        "Line",
+        0.5
+      ]
+    ]
+  }
+}

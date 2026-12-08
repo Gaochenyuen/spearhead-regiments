@@ -1,0 +1,72 @@
+{
+  "id": "SpecialForces",
+  "order": 4,
+  "class": "infantry",
+  "name": "特战小队",
+  "recruitable": true,
+  "stats": {
+    "action_count": 3,
+    "armor": 0,
+    "attack": 1,
+    "attack_cost": 1,
+    "capacity": 0,
+    "cargo_weight": 2,
+    "concealment": 2,
+    "evasion_pct": 80,
+    "hit_rate": 80,
+    "max_aa_ammo": 6,
+    "max_ammo": 10,
+    "max_hp": 2,
+    "max_missile_ammo": 4,
+    "movement": 1,
+    "range": 3,
+    "recruit_cost": 16,
+    "survivability": 50,
+    "value": 6,
+    "vision": 6
+  },
+  "targets": {
+    "air": false,
+    "ground": true
+  },
+  "token": "special_forces",
+  "rules": {
+    "logistics_value": 2,
+    "night_vision": true,
+    "cover_concealment": 4,
+    "cargo_class": "infantry",
+    "primary": {
+      "name": "主武器"
+    },
+    "secondary": {
+      "name": "反装甲火箭筒",
+      "attack": 4,
+      "range": 3,
+      "hit_rate": 80,
+      "ammo_name": "反装甲火箭弹",
+      "extended_rocket": true,
+      "armored_hit_rate": 100
+    },
+    "tertiary": {
+      "name": "狙击步枪",
+      "attack": 1,
+      "range": 8,
+      "hit_rate": 150
+    },
+    "evasion_label": "特战闪避",
+    "ai_roles": [
+      [
+        "Recon",
+        0.6
+      ],
+      [
+        "AntiInfantry",
+        0.9
+      ],
+      [
+        "AntiAir",
+        0.3
+      ]
+    ]
+  }
+}

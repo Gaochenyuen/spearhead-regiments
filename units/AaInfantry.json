@@ -1,0 +1,65 @@
+{
+  "id": "AaInfantry",
+  "order": 24,
+  "class": "infantry",
+  "name": "便携式防空导弹小组",
+  "recruitable": true,
+  "ru": {
+    "hit_rate": 65,
+    "range": 7
+  },
+  "stats": {
+    "action_count": 2,
+    "armor": 0,
+    "attack": 4,
+    "attack_cost": 1,
+    "capacity": 0,
+    "cargo_weight": 1,
+    "concealment": 2,
+    "evasion_pct": 100,
+    "hit_rate": 70,
+    "max_aa_ammo": 0,
+    "max_ammo": 4,
+    "max_hp": 1,
+    "max_missile_ammo": 0,
+    "movement": 1,
+    "range": 8,
+    "recruit_cost": 6,
+    "survivability": 50,
+    "value": 2,
+    "vision": 4
+  },
+  "targets": {
+    "air": true,
+    "ground": false
+  },
+  "token": "aa_infantry",
+  "rules": {
+    "logistics_value": 1,
+    "intercept_base_stats": true,
+    "interception": [
+      8,
+      70,
+      4
+    ],
+    "cargo_class": "infantry",
+    "primary": {
+      "name": "主武器",
+      "attack": 4,
+      "air_only": true
+    },
+    "ai_roles": [
+      [
+        "AntiAir",
+        0.8
+      ]
+    ]
+  },
+  "ru_rules": {
+    "interception": [
+      7,
+      65,
+      4
+    ]
+  }
+}

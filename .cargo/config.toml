@@ -1,0 +1,3 @@
+[build]
+# 复用旧仓库已编译的 Bevy 依赖，加速迭代；独立发布时可删除本文件。
+target-dir = "/home/qiruigao/spearhead-regiments/target"

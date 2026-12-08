@@ -1,0 +1,70 @@
+{
+  "AttackHeli": {
+    "ru": "ru_ka52.hvm",
+    "us": "us_ah64d.hvm"
+  },
+  "AaMgv": {
+    "ru": "ru_bukm2.hvm",
+    "us": "us_mshorad.hvm"
+  },
+  "Apc": {
+    "ru": "ru_btr90.hvm",
+    "us": "us_m113a3.hvm"
+  },
+  "Truck": {
+    "ru": "ru_ural5323.hvm",
+    "us": "us_hemtt.hvm"
+  },
+  "HumveeTow": {
+    "ru": "ru_tigrkornet.hvm",
+    "us": "us_humveetow.hvm"
+  },
+  "HeavyTransportHeli": {
+    "ru": "ru_mi35m.hvm",
+    "us": "us_mh47g.hvm"
+  },
+  "Scout": {
+    "ru": "ru_brdm2.hvm",
+    "us": "us_m1127.hvm"
+  },
+  "Howitzer": {
+    "ru": "ru_msta2a65.hvm",
+    "us": "us_m777a2.hvm"
+  },
+  "HumveeJavelin": {
+    "ru": "ru_kornet9p162.hvm",
+    "us": "us_m1134.hvm"
+  },
+  "AaLauncher": {
+    "ru": "ru_tigrgibka.hvm",
+    "us": "us_avenger.hvm"
+  },
+  "CavalryIfv": {
+    "ru": "ru_bmp3.hvm",
+    "us": "us_m3a3.hvm"
+  },
+  "Tank": {
+    "ru": "ru_t72b3m.hvm",
+    "us": "us_m60a1.hvm"
+  },
+  "HumveeHmg": {
+    "ru": "ru_ural4320zu23.hvm",
+    "us": "us_humvee.hvm"
+  },
+  "HeavyTank": {
+    "ru": "ru_t90m.hvm",
+    "us": "us_m1a2sepv2.hvm"
+  },
+  "Ifv": {
+    "ru": "ru_bmp2.hvm",
+    "us": "us_m2a2.hvm"
+  },
+  "TransportHeli": {
+    "ru": "ru_mi8amtsh.hvm",
+    "us": "us_mh6.hvm"
+  },
+  "Mortar": {
+    "ru": "ru_nona2s9.hvm",
+    "us": "us_m1064a3.hvm"
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "name": "空中突击",
+  "description": "由三张战役地图串成的标准征途：桥头堡之战 → 突袭河畔小镇 → 突破防线。",
+  "preset": "默认营级战斗群.json",
+  "stages": [
+    {
+      "map": "maps/空中突袭滨海机场.json",
+      "logistics": 140,
+      "description": "对滨海机场展开空中突击，尽快控制机场使后续部队能够支援"
+    },
+    {
+      "map": "maps/坚守机场.json",
+      "logistics": 50,
+      "description": "坚守机场并控制周边据点，迫使敌军撤退"
+    },
+    {
+      "map": "maps/突袭河畔小镇.json",
+      "logistics": 70,
+      "description": "与后援部队一同向敌军腹地推进，夺取战略要地"
+    }
+  ],
+  "limits": [
+    {
+      "formation_id": "special_forces_company",
+      "max": 3,
+      "from_stage": 1
+    },
+    {
+      "formation_id": "tank_company",
+      "max": 1,
+      "from_stage": 3
+    },
+    {
+      "formation_id": "mech_infantry_company",
+      "max": 1,
+      "from_stage": 3
+    },
+    {
+      "formation_id": "armored_recon_company",
+      "max": 1,
+      "from_stage": 3
+    },
+    {
+      "formation_id": "air_assault_company",
+      "max": 3,
+      "from_stage": 1
+    },
+    {
+      "formation_id": "light_infantry_company",
+      "max": 2,
+      "from_stage": 2
+    },
+    {
+      "formation_id": "mortar_platoon",
+      "max": 2,
+      "from_stage": 2
+    },
+    {
+      "formation_id": "howitzer_platoon",
+      "max": 2,
+      "from_stage": 2
+    },
+    {
+      "formation_id": "anti_tank_platoon",
+      "max": 2,
+      "from_stage": 2
+    },
+    {
+      "formation_id": "air_defense_platoon",
+      "max": 2,
+      "from_stage": 2
+    },
+    {
+      "formation_id": "logistics_platoon",
+      "max": 2,
+      "from_stage": 2
+    },
+    {
+      "formation_id": "drone_recon_platoon",
+      "max": 1,
+      "from_stage": 1
+    },
+    {
+      "formation_id": "hmg_platoon",
+      "max": 2,
+      "from_stage": 2
+    },
+    {
+      "formation_id": "heavy_airborne_company",
+      "max": 1,
+      "from_stage": 1
+    }
+  ]
+}

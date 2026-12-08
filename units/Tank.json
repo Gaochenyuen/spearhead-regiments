@@ -1,0 +1,67 @@
+{
+  "id": "Tank",
+  "order": 9,
+  "class": "ground",
+  "name": "坦克",
+  "recruitable": true,
+  "ru": {
+    "hit_rate": 85,
+    "max_ammo": 35,
+    "recruit_cost": 18,
+    "survivability": 85,
+    "vision": 4
+  },
+  "stats": {
+    "action_count": 2,
+    "armor": 3,
+    "attack": 4,
+    "attack_cost": 1,
+    "capacity": 0,
+    "cargo_weight": 0,
+    "concealment": 1,
+    "evasion_pct": 100,
+    "hit_rate": 90,
+    "max_aa_ammo": 0,
+    "max_ammo": 42,
+    "max_hp": 2,
+    "max_missile_ammo": 42,
+    "movement": 3,
+    "range": 6,
+    "recruit_cost": 24,
+    "survivability": 60,
+    "value": 5,
+    "vision": 5
+  },
+  "targets": {
+    "air": false,
+    "ground": true
+  },
+  "token": "tank",
+  "rules": {
+    "logistics_value": 5,
+    "primary": {
+      "name": "主武器",
+      "direct_vehicle_gun": true,
+      "tank_gun": true,
+      "efficient_range_pct": 50,
+      "long_range_deflect_pct": 150
+    },
+    "secondary": {
+      "name": "重机枪",
+      "attack": 1,
+      "range": 4,
+      "hit_rate": 60,
+      "direct_vehicle_gun": true
+    },
+    "ai_roles": [
+      [
+        "AntiArmor",
+        0.6
+      ],
+      [
+        "Line",
+        0.5
+      ]
+    ]
+  }
+}

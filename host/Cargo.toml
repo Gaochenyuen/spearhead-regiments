@@ -1,0 +1,17 @@
+[package]
+name = "lbo-host"
+version = "0.1.0"
+edition = "2021"
+description = "Spearhead Regiments LBO host: embeds Luau game scripts, wires hexfield-render engine and hexfield-ops operators."
+
+[[bin]]
+name = "lbo"
+path = "src/main.rs"
+
+[dependencies]
+hexfield-ops = { workspace = true }
+hexfield-render = { workspace = true }
+mlua = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+bevy = { workspace = true }

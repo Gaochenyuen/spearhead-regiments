@@ -1,0 +1,60 @@
+{
+  "id": "Mortar",
+  "order": 19,
+  "class": "ground",
+  "name": "自行迫击炮",
+  "recruitable": true,
+  "ru": {
+    "attack": 2,
+    "max_hp": 2
+  },
+  "stats": {
+    "action_count": 2,
+    "armor": 2,
+    "attack": 1,
+    "attack_cost": 1,
+    "capacity": 0,
+    "cargo_weight": 8,
+    "concealment": 1,
+    "evasion_pct": 100,
+    "hit_rate": 60,
+    "max_aa_ammo": 0,
+    "max_ammo": 24,
+    "max_hp": 1,
+    "max_missile_ammo": 0,
+    "movement": 3,
+    "range": 10,
+    "recruit_cost": 10,
+    "survivability": 70,
+    "value": 5,
+    "vision": 5
+  },
+  "targets": {
+    "air": false,
+    "ground": true
+  },
+  "token": "mortar",
+  "rules": {
+    "logistics_value": 3,
+    "night_vision": true,
+    "smoke_radius": 1,
+    "area_suppression": 100,
+    "primary": {
+      "name": "主武器",
+      "area_hit": [
+        60,
+        30
+      ]
+    },
+    "ai_roles": [
+      [
+        "FireSupport",
+        0.9
+      ],
+      [
+        "AntiInfantry",
+        0.3
+      ]
+    ]
+  }
+}

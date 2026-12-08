@@ -1,0 +1,60 @@
+{
+  "id": "MortarSquad",
+  "order": 8,
+  "class": "infantry",
+  "name": "迫击炮班",
+  "recruitable": true,
+  "ru": {
+    "range": 7
+  },
+  "stats": {
+    "action_count": 2,
+    "armor": 0,
+    "attack": 1,
+    "attack_cost": 2,
+    "capacity": 0,
+    "cargo_weight": 2,
+    "concealment": 2,
+    "evasion_pct": 100,
+    "hit_rate": 60,
+    "max_aa_ammo": 0,
+    "max_ammo": 24,
+    "max_hp": 2,
+    "max_missile_ammo": 0,
+    "movement": 1,
+    "range": 6,
+    "recruit_cost": 8,
+    "survivability": 50,
+    "value": 5,
+    "vision": 4
+  },
+  "targets": {
+    "air": false,
+    "ground": true
+  },
+  "token": "mortar_squad",
+  "rules": {
+    "logistics_value": 2,
+    "suppress_foot_only": true,
+    "smoke_radius": 2,
+    "area_suppression": 100,
+    "cargo_class": "infantry",
+    "primary": {
+      "name": "迫击炮",
+      "area_hit": [
+        60,
+        40
+      ]
+    },
+    "ai_roles": [
+      [
+        "FireSupport",
+        0.8
+      ],
+      [
+        "AntiInfantry",
+        0.5
+      ]
+    ]
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "id": "Drone",
+  "order": 23,
+  "class": "air",
+  "name": "侦察无人机",
+  "recruitable": true,
+  "stats": {
+    "action_count": 2,
+    "armor": 1,
+    "attack": 4,
+    "attack_cost": 1,
+    "capacity": 0,
+    "cargo_weight": 0,
+    "concealment": 1,
+    "evasion_pct": 70,
+    "hit_rate": 90,
+    "max_aa_ammo": 0,
+    "max_ammo": 1,
+    "max_hp": 1,
+    "max_missile_ammo": 0,
+    "movement": 10,
+    "range": 4,
+    "recruit_cost": 16,
+    "survivability": 0,
+    "value": 4,
+    "vision": 12
+  },
+  "targets": {
+    "air": false,
+    "ground": true
+  },
+  "token": "drone",
+  "rules": {
+    "logistics_value": 3,
+    "night_vision": true,
+    "air_hit_pct": 70,
+    "primary": {
+      "name": "主武器"
+    },
+    "ai_roles": [
+      [
+        "Recon",
+        1.0
+      ],
+      [
+        "AntiArmor",
+        0.35
+      ]
+    ]
+  }
+}

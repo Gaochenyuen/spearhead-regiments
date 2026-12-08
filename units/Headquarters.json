@@ -1,0 +1,41 @@
+{
+  "id": "Headquarters",
+  "order": 30,
+  "class": "ground",
+  "name": "指挥部",
+  "recruitable": false,
+  "stats": {
+    "action_count": 0,
+    "armor": 1,
+    "attack": 0,
+    "attack_cost": 1,
+    "capacity": 0,
+    "cargo_weight": 0,
+    "concealment": 2,
+    "evasion_pct": 100,
+    "hit_rate": 0,
+    "max_aa_ammo": 0,
+    "max_ammo": 0,
+    "max_hp": 2,
+    "max_missile_ammo": 0,
+    "movement": 0,
+    "range": 0,
+    "recruit_cost": 0,
+    "survivability": 50,
+    "value": 5,
+    "vision": 0
+  },
+  "targets": {
+    "air": false,
+    "ground": false
+  },
+  "token": "headquarters",
+  "rules": {
+    "logistics_value": 0,
+    "headquarters": true,
+    "primary": {
+      "name": "主武器"
+    },
+    "ai_roles": []
+  }
+}

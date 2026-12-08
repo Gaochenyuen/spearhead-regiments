@@ -1,0 +1,51 @@
+{
+  "id": "HumveeTow",
+  "order": 15,
+  "class": "ground",
+  "name": "轻型反坦克导弹发射车",
+  "recruitable": true,
+  "ru": {
+    "attack": 5
+  },
+  "stats": {
+    "action_count": 2,
+    "armor": 1,
+    "attack": 4,
+    "attack_cost": 2,
+    "capacity": 0,
+    "cargo_weight": 6,
+    "concealment": 1,
+    "evasion_pct": 100,
+    "hit_rate": 90,
+    "max_aa_ammo": 0,
+    "max_ammo": 8,
+    "max_hp": 1,
+    "max_missile_ammo": 0,
+    "movement": 4,
+    "range": 9,
+    "recruit_cost": 16,
+    "survivability": 80,
+    "value": 4,
+    "vision": 4
+  },
+  "targets": {
+    "air": false,
+    "ground": true
+  },
+  "token": "humvee_tow",
+  "rules": {
+    "logistics_value": 3,
+    "light_vehicle": true,
+    "primary": {
+      "name": "主武器",
+      "vehicles_only": true,
+      "direct_vehicle_gun": true
+    },
+    "ai_roles": [
+      [
+        "AntiArmor",
+        0.9
+      ]
+    ]
+  }
+}

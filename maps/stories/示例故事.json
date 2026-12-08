@@ -1,0 +1,25 @@
+{
+  "name": "示例故事",
+  "description": "内置示例：以一支固定的营级战斗群，连续打完三场战役。后勤点数只用于维修，不能招募新单位。",
+  "battalion": "示例空中突击营.json",
+  "stages": [
+    {
+      "map": "maps/桥头堡之战.json",
+      "logistics": 60,
+      "description": "",
+      "enabled": {}
+    },
+    {
+      "map": "maps/突袭河畔小镇.json",
+      "logistics": 40,
+      "description": "",
+      "enabled": {}
+    },
+    {
+      "map": "maps/突破防线.json",
+      "logistics": 40,
+      "description": "",
+      "enabled": {}
+    }
+  ]
+}

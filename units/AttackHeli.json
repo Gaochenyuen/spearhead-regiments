@@ -1,0 +1,76 @@
+{
+  "id": "AttackHeli",
+  "order": 20,
+  "class": "air",
+  "name": "武装直升机",
+  "recruitable": true,
+  "ru": {
+    "hit_rate": 75,
+    "max_ammo": 10,
+    "max_missile_ammo": 6,
+    "range": 3,
+    "vision": 8
+  },
+  "stats": {
+    "action_count": 2,
+    "armor": 2,
+    "attack": 3,
+    "attack_cost": 1,
+    "capacity": 0,
+    "cargo_weight": 0,
+    "concealment": 1,
+    "evasion_pct": 100,
+    "hit_rate": 80,
+    "max_aa_ammo": 0,
+    "max_ammo": 8,
+    "max_hp": 2,
+    "max_missile_ammo": 4,
+    "movement": 8,
+    "range": 4,
+    "recruit_cost": 24,
+    "survivability": 50,
+    "value": 8,
+    "vision": 9
+  },
+  "targets": {
+    "air": true,
+    "ground": true
+  },
+  "token": "attack_heli",
+  "rules": {
+    "logistics_value": 5,
+    "flares": 2,
+    "flare_hit_pct": 60,
+    "maneuver_hit_pct": 60,
+    "primary": {
+      "name": "机炮"
+    },
+    "secondary": {
+      "name": "反坦克导弹",
+      "attack": 5,
+      "range": 9,
+      "hit_rate": 100,
+      "vehicles_only": true
+    },
+    "ai_roles": [
+      [
+        "AntiArmor",
+        0.5
+      ],
+      [
+        "AntiInfantry",
+        0.5
+      ],
+      [
+        "Line",
+        0.3
+      ]
+    ]
+  },
+  "ru_rules": {
+    "secondary": {
+      "range": 8,
+      "hit_rate": 90
+    }
+  }
+}

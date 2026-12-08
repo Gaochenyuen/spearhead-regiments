@@ -1,0 +1,452 @@
+{
+  "name": "空中突击战斗群",
+  "description": "空中突击战斗群",
+  "initial_logistics": 100,
+  "victory_reward": 50,
+  "wave_turns": [
+    1,
+    7
+  ],
+  "wave_company_limit": 2,
+  "wave_support_limit": 4,
+  "formations": [
+    {
+      "id": "air_assault_field_inf_company",
+      "name": "步兵连",
+      "category": "company",
+      "cost": 48,
+      "note": "空中突击部队",
+      "members": [
+        {
+          "kind": {"InfantrySquad": {"m": "ExtendedRocket", "n": "Gpmg"}},
+          "count": 6
+        }
+      ]
+    },
+    {
+      "id": "light_infantry_company",
+      "name": "轻型步兵连",
+      "category": "company",
+      "cost": 48,
+      "note": "乘卡车的步兵连",
+      "members": [
+        {
+          "kind": {"InfantrySquad": {"m": "ExtendedRocket", "n": "Gpmg"}},
+          "count": 3
+        },
+        {
+          "kind": "HmgGunner",
+          "count": 2
+        },
+        {
+          "kind": "Javelin",
+          "count": 2
+        },
+        {
+          "kind": "Grenadier",
+          "count": 2
+        },
+        {
+          "kind": {"InfantrySquad": {"m": "BunkerRocket", "n": "UnderbarrelGrenade"}},
+          "count": 3
+        },
+        {
+          "kind": "Atgm",
+          "count": 2
+        },
+        {
+          "kind": "AaInfantry",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "special_forces_company",
+      "name": "特战连",
+      "category": "company",
+      "cost": 36,
+      "note": "乘直升机的特战部队",
+      "members": [
+        {
+          "kind": "SpecialForces",
+          "count": 4
+        },
+        {
+          "kind": "Sniper",
+          "count": 4
+        },
+        {
+          "kind": "TransportHeli",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "mortar_platoon",
+      "name": "自行迫击炮排",
+      "category": "support",
+      "cost": 20,
+      "note": "4 辆自行迫击炮",
+      "members": [
+        {
+          "kind": "Mortar",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "id": "howitzer_platoon",
+      "name": "榴弹炮排",
+      "category": "support",
+      "cost": 26,
+      "note": "3辆榴弹炮",
+      "members": [
+        {
+          "kind": "Howitzer",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "anti_tank_platoon",
+      "name": "反坦克排",
+      "category": "support",
+      "cost": 18,
+      "note": "反坦克悍马",
+      "members": [
+        {
+          "kind": "HumveeTow",
+          "count": 2
+        },
+        {
+          "kind": "HumveeJavelin",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "air_defense_platoon",
+      "name": "防空排",
+      "category": "support",
+      "cost": 22,
+      "note": "防空车辆",
+      "members": [
+        {
+          "kind": "AaMgv",
+          "count": 1
+        },
+        {
+          "kind": "AaLauncher",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "logistics_platoon",
+      "name": "后勤运输排",
+      "category": "support",
+      "cost": 14,
+      "note": "运有补给的卡车",
+      "members": [
+        {
+          "kind": "Supply",
+          "count": 6
+        },
+        {
+          "kind": "Truck",
+          "count": 6
+        }
+      ]
+    },
+    {
+      "id": "drone_recon_platoon",
+      "name": "无人机侦察排",
+      "category": "support",
+      "cost": 14,
+      "note": "3 架侦察无人机",
+      "members": [
+        {
+          "kind": "Drone",
+          "count": 3
+        }
+      ]
+    },
+    {
+      "id": "hmg_platoon",
+      "name": "轻型反步兵排",
+      "category": "support",
+      "cost": 12,
+      "note": "4辆重机枪悍马",
+      "members": [
+        {
+          "kind": "HumveeHmg",
+          "count": 3
+        },
+        {
+          "kind": "Scout",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "attack_heli_plotoon",
+      "name": "武装直升机排",
+      "category": "support",
+      "cost": 20,
+      "note": "2架武装直升机",
+      "members": [
+        {
+          "kind": "AttackHeli",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "heavy_airborne_company",
+      "name": "重装连",
+      "category": "company",
+      "cost": 40,
+      "note": "空运重型装备到战场",
+      "members": [
+        {
+          "kind": "Scout",
+          "count": 4
+        },
+        {
+          "kind": "HumveeJavelin",
+          "count": 2
+        },
+        {
+          "kind": "Ifv",
+          "count": 3
+        },
+        {
+          "kind": "AaLauncher",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "air_assault_seige_inf_company_copy",
+      "name": "空中突击步兵连",
+      "category": "company",
+      "cost": 45,
+      "note": "由武装直升机掩护的空中突击部队",
+      "members": [
+        {
+          "kind": {"InfantrySquad": {"m": "BunkerRocket", "n": "UnderbarrelGrenade"}},
+          "count": 6
+        }
+      ]
+    },
+    {
+      "id": "transport_heli_platoon",
+      "name": "轻型运输直升机排",
+      "category": "support",
+      "cost": 15,
+      "note": "2架运输直升机",
+      "members": [
+        {
+          "kind": "TransportHeli",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "heavy_transport_heli_platoon",
+      "name": "重型运输直升机排",
+      "category": "support",
+      "cost": 15,
+      "note": "1架重型运输直升机",
+      "members": [
+        {
+          "kind": "HeavyTransportHeli",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "attack_helicopters",
+      "name": "武装直升机连",
+      "category": "company",
+      "cost": 40,
+      "note": "",
+      "members": [
+        {
+          "kind": "AttackHeli",
+          "count": 6
+        }
+      ]
+    },
+    {
+      "id": "heavy_equipments",
+      "name": "装甲连",
+      "category": "company",
+      "cost": 50,
+      "note": "",
+      "members": [
+        {
+          "kind": "Tank",
+          "count": 4
+        },
+        {
+          "kind": "CavalryIfv",
+          "count": 4
+        },
+        {
+          "kind": "AaMgv",
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "light_mh_company",
+      "name": "轻型运输直升机连",
+      "category": "company",
+      "cost": 40,
+      "note": "",
+      "members": [
+        {
+          "kind": "TransportHeli",
+          "count": 8
+        }
+      ]
+    },
+    {
+      "id": "support_artillery_company",
+      "name": "炮兵连",
+      "category": "company",
+      "cost": 0,
+      "note": "",
+      "members": [
+        {
+          "kind": "Howitzer",
+          "count": 4
+        },
+        {
+          "kind": "Mortar",
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "heavy_mh_company",
+      "name": "重型运输直升机连",
+      "category": "company",
+      "cost": 0,
+      "note": "",
+      "members": [
+        {
+          "kind": "HeavyTransportHeli",
+          "count": 4
+        }
+      ]
+    }
+  ],
+  "unit_values": [
+    {
+      "kind": {"InfantrySquad": {"m": "BunkerRocket", "n": "UnderbarrelGrenade"}},
+      "value": 1
+    },
+    {
+      "kind": "Scout",
+      "value": 3
+    },
+    {
+      "kind": "Atgm",
+      "value": 2
+    },
+    {
+      "kind": "Javelin",
+      "value": 2
+    },
+    {
+      "kind": "SpecialForces",
+      "value": 2
+    },
+    {
+      "kind": {"InfantrySquad": {"m": "ExtendedRocket", "n": "Gpmg"}},
+      "value": 2
+    },
+    {
+      "kind": "Tank",
+      "value": 5
+    },
+    {
+      "kind": "HeavyTank",
+      "value": 7
+    },
+    {
+      "kind": "Ifv",
+      "value": 4
+    },
+    {
+      "kind": "CavalryIfv",
+      "value": 5
+    },
+    {
+      "kind": "HumveeHmg",
+      "value": 3
+    },
+    {
+      "kind": "HumveeTow",
+      "value": 3
+    },
+    {
+      "kind": "HumveeJavelin",
+      "value": 3
+    },
+    {
+      "kind": "Truck",
+      "value": 2
+    },
+    {
+      "kind": "Howitzer",
+      "value": 4
+    },
+    {
+      "kind": "Mortar",
+      "value": 3
+    },
+    {
+      "kind": "AttackHeli",
+      "value": 5
+    },
+    {
+      "kind": "TransportHeli",
+      "value": 4
+    },
+    {
+      "kind": "HeavyTransportHeli",
+      "value": 6
+    },
+    {
+      "kind": "Drone",
+      "value": 3
+    },
+    {
+      "kind": "AaInfantry",
+      "value": 1
+    },
+    {
+      "kind": "HmgGunner",
+      "value": 1
+    },
+    {
+      "kind": "AaMgv",
+      "value": 5
+    },
+    {
+      "kind": "AaLauncher",
+      "value": 3
+    },
+    {
+      "kind": "Supply",
+      "value": 3
+    },
+    {
+      "kind": "Headquarters",
+      "value": 0
+    }
+  ]
+}

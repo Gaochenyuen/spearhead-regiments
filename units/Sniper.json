@@ -1,0 +1,52 @@
+{
+  "id": "Sniper",
+  "order": 3,
+  "class": "infantry",
+  "name": "狙击手",
+  "recruitable": true,
+  "stats": {
+    "action_count": 3,
+    "armor": 0,
+    "attack": 1,
+    "attack_cost": 2,
+    "capacity": 0,
+    "cargo_weight": 1,
+    "concealment": 2,
+    "evasion_pct": 70,
+    "hit_rate": 150,
+    "max_aa_ammo": 0,
+    "max_ammo": 8,
+    "max_hp": 1,
+    "max_missile_ammo": 0,
+    "movement": 1,
+    "range": 8,
+    "recruit_cost": 6,
+    "survivability": 50,
+    "value": 4,
+    "vision": 8
+  },
+  "targets": {
+    "air": false,
+    "ground": true
+  },
+  "token": "sniper",
+  "rules": {
+    "logistics_value": 2,
+    "night_vision": true,
+    "cargo_class": "infantry",
+    "primary": {
+      "name": "主武器"
+    },
+    "evasion_label": "狙击手闪避",
+    "ai_roles": [
+      [
+        "AntiInfantry",
+        0.8
+      ],
+      [
+        "Recon",
+        0.3
+      ]
+    ]
+  }
+}

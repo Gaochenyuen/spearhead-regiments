@@ -1,0 +1,50 @@
+{
+  "id": "Javelin",
+  "order": 2,
+  "class": "infantry",
+  "name": "便携式反坦克导弹小组",
+  "recruitable": true,
+  "ru": {
+    "range": 6
+  },
+  "stats": {
+    "action_count": 2,
+    "armor": 0,
+    "attack": 5,
+    "attack_cost": 1,
+    "capacity": 0,
+    "cargo_weight": 1,
+    "concealment": 2,
+    "evasion_pct": 100,
+    "hit_rate": 90,
+    "max_aa_ammo": 0,
+    "max_ammo": 4,
+    "max_hp": 1,
+    "max_missile_ammo": 0,
+    "movement": 1,
+    "range": 5,
+    "recruit_cost": 6,
+    "survivability": 50,
+    "value": 4,
+    "vision": 4
+  },
+  "targets": {
+    "air": false,
+    "ground": true
+  },
+  "token": "javelin",
+  "rules": {
+    "logistics_value": 2,
+    "cargo_class": "infantry",
+    "primary": {
+      "name": "主武器",
+      "vehicles_only": true
+    },
+    "ai_roles": [
+      [
+        "AntiArmor",
+        0.9
+      ]
+    ]
+  }
+}
