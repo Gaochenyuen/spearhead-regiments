@@ -505,8 +505,8 @@ function core.recruit_cost(u: any): number
 end
 
 function core.team_cn(team: string): string
-	if team == "Player" then return "蓝方" end
-	return "红方"
+	if team == "Player" then return "玩家" end
+	return "AI"
 end
 
 function core.opponent(team: string): string
