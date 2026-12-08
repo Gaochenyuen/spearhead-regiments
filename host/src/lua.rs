@@ -201,6 +201,9 @@ fn install_host_api(lua: &Lua) -> LuaResult<()> {
     // 数据根目录（units/ maps/ assets/ 的父目录），由环境变量或可执行文件位置决定。
     let root = std::env::var("LBO_DATA_ROOT").unwrap_or_else(|_| ".".into());
     host.set("data_root", root.clone())?;
+    host.set("ai_choice", std::env::var("LBO_AI").unwrap_or_else(|_| "v2".into()))?;
+    host.set("start_op", std::env::var("LBO_START_OP").unwrap_or_else(|_| "new_seeded".into()))?;
+    host.set("start_seed", std::env::var("LBO_START_SEED").ok().and_then(|s| s.parse::<u64>().ok()).unwrap_or(42))?;
 
     let root2 = root.clone();
     let root3 = root.clone();

@@ -533,4 +533,9 @@ function core.copy_unit(u: any): any
 	return c
 end
 
+function core.side_of(team: string): number
+	if team == "Player" then return 0 end
+	return 1
+end
+
 return core

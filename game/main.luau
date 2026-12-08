@@ -108,7 +108,22 @@ local UPDATE_OPS: { [string]: boolean } = {
 	smoke_shot = true,
 	armor_deflects = true,
 	simultaneous_attack = true,
+	-- AI-A：legacy/v2 回合与部署
+	ai_take_turn = true,
+	ai_deploy = true,
 }
+
+-- AI 版本选择：args.ai > game.json "ai" > 缺省 legacy（LBO_AI 由宿主进程环境
+-- 决定，Luau 沙箱不读环境；如需 env 切换请在 game.json 写 "ai"）。
+local function ai_module_name(args: any): string
+	if args and args.ai then return args.ai end
+	local ok, text = pcall(host.read_file, "game.json")
+	if ok then
+		local dok, doc = pcall(host.json_decode, text)
+		if dok and type(doc) == "table" and doc.ai then return doc.ai end
+	end
+	return "legacy"
+end
 
 -- Result<T,String> 的 wire 形状：{"Ok":值} / {"Err":文本}
 local function wrap_result(v: any, err: string?): any
@@ -126,7 +141,11 @@ function game.command(op: string, args: any): any
 		return require(args.module).run(args)
 	end
 	if op == "new_custom_deploy" or op == "new_custom_deploy_with_difficulty" then
-		return create_custom(args)
+		local r = create_custom(args)
+		ui_state = flow.new_ui()
+		inter = flow.new_inter()
+		bump()
+		return r
 	end
 	if CREATE_OPS[op] then
 		return create_builtin(op, args)
@@ -174,6 +193,17 @@ function game.command(op: string, args: any): any
 	local support = require("rules.support")
 	local combat = require("rules.combat")
 	local dep = require("rules.deployment")
+	-- ------------------------------------------------------------------
+	-- AI-A：ai_take_turn / ai_deploy（legacy 已就绪；v2 见 ai.v2.init）
+	-- ------------------------------------------------------------------
+	if op == "ai_take_turn" or op == "ai_deploy" then
+		local name = ai_module_name(args)
+		local ai = if name == "v2" then require("ai.v2.init") else require("ai.legacy")
+		if op == "ai_take_turn" then
+			return ai.take_turn(current, args.team)
+		end
+		return ai.ai_deploy(current, args.team)
+	end
 	-- ------------------------------------------------------------------
 	-- 查询（纯函数，不改状态）
 	-- ------------------------------------------------------------------
@@ -426,27 +456,107 @@ function game.command(op: string, args: any): any
 	return { err = "尚未实现: " .. op }
 end
 
--- 窗口模式钩子（演示；正式 flow 批次替换）
+-- 窗口模式钩子：flow 交互层驱动。
+local flow = require("flow")
+local ui_state = flow.new_ui()
+local inter = flow.new_inter()
+local revision = 1
+
+local function bump()
+	revision += 1
+end
+
+function game.init(cfg: any): any
+	local op = (cfg or {}).op or host.start_op or "new_seeded"
+	local seed = (cfg or {}).seed or host.start_seed or 42
+	if op == "new_seeded" then
+		current = state.new_seeded(seed)
+	elseif op == "new_deploy" then
+		current = state.new_deploy(seed)
+	else
+		current = state.new_seeded(seed)
+	end
+	ui_state = flow.new_ui()
+	inter = flow.new_inter()
+	bump()
+	return { screen = "battle" }
+end
+
 function game.get_view(): any
-	return require("demo").view()
+	if current == nil then return require("demo").view() end
+	return flow.get_view(current, ui_state, inter, revision)
 end
 
 function game.get_ui(): any
-	return require("demo").ui()
+	if current == nil then return require("demo").ui() end
+	return flow.get_ui(current, ui_state, inter)
+end
+
+function game.tick(dt: number): any
+	if current == nil then return {} end
+	local changed = flow.tick(current, ui_state, inter, dt)
+	if changed then bump() end
+	return {}
 end
 
 function game.on_input(events: any, dt: number): any
+	if current == nil then
+		for _, ev in events do
+			if ev.type == "ui_action" and ev.id == "exit" then return { exit = true } end
+			if ev.type == "key" and ev.code == "Escape" then return { exit = true } end
+		end
+		return {}
+	end
+	local changed = false
 	for _, ev in events do
-		if ev.type == "ui_action" and ev.id == "exit" then
-			return { exit = true }
-		end
-		if ev.type == "key" and ev.code == "Escape" then
-			return { exit = true }
-		end
 		if ev.type == "click" then
-			host.log("click " .. tostring(ev.hex))
+			flow.click(current, ui_state, inter, ev.hex)
+			changed = true
+		elseif ev.type == "hover" then
+			inter.hover = ev.hex
+		elseif ev.type == "marker_click" then
+			local team = if ev.side == 0 then "Player" else "Ai"
+			for h, u in pairs(current.units) do
+				if u.team == team and u.label == ev.label then
+					flow.select(current, ui_state, inter, h, false)
+					changed = true
+				end
+			end
+			for h, u in pairs(current.air_units) do
+				if u.team == team and u.label == ev.label then
+					flow.select(current, ui_state, inter, h, true)
+					changed = true
+				end
+			end
+		elseif ev.type == "key" then
+			if ev.code == "Escape" and current.winner ~= nil then
+				return { exit = true }
+			end
+			flow.key(current, ui_state, inter, ev.code)
+			changed = true
+		elseif ev.type == "ui_action" then
+			if ev.id == "exit" then return { exit = true } end
+			local cmd = (ev.payload or {}).command
+			if cmd == "EndTurn" or cmd == "FinishDeploy" then
+				flow.key(current, ui_state, inter, "Return")
+			elseif cmd == "ToggleLog" then
+				ui_state.log_open = not ui_state.log_open
+			elseif cmd == "SelectUnit" then
+				local p = ev.payload or {}
+				for h, u in pairs(current.units) do
+					if u.label == p.label and u.team == p.team then
+						flow.select(current, ui_state, inter, h, false)
+					end
+				end
+			elseif cmd == "SetMode" then
+				inter.mode = (ev.payload or {}).mode or "normal"
+			else
+				table.insert(ui_state.toasts, { text = "未接线动作: " .. tostring(ev.id), kind = "error" })
+			end
+			changed = true
 		end
 	end
+	if changed then bump() end
 	return {}
 end
 
