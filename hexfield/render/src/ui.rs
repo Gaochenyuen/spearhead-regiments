@@ -379,6 +379,9 @@ pub enum UiKind {
     Progress,
     /// 滚动容器（默认 x=clip/y=scroll，滚轮几何命中滚动）。
     Scroll,
+    /// 小地图（读 ViewFrame：地形配色 + 迷雾压暗 + 据点 + 双方单位点 + 支援落点）。
+    /// 固定像素尺寸由 style.width/height 给（缺省 282×148）。
+    Minimap,
 }
 
 /// widget 树节点。
@@ -505,6 +508,12 @@ pub struct UiButtonAction {
 #[derive(Component)]
 pub struct UiProgressFill;
 
+/// 小地图 widget：记录上次烘焙时的 ViewFrame.revision，变化时重烘。
+#[derive(Component)]
+pub struct UiMinimap {
+    pub last_revision: u64,
+}
+
 /// UI 套件插件：加入 [`crate::app::EnginePlugin`]；MainMenu/InGame 都可用。
 pub struct UiKitPlugin;
 
@@ -522,6 +531,7 @@ impl Plugin for UiKitPlugin {
                 (
                     ensure_ui_kit_root,
                     sync_ui_tree,
+                    sync_minimap_widgets,
                     button_interaction,
                     update_pointer_over_ui,
                     scroll_panels,
@@ -748,6 +758,21 @@ fn apply_components(world: &mut World, data: &SpawnData, entity: Entity, node: &
     } else {
         None
     };
+    // 小地图光栅需在借用实体前烘焙（Assets<Image> 与实体借用冲突）。
+    let minimap = if node.kind == UiKind::Minimap {
+        let raster = world
+            .get_resource::<crate::ViewFrame>()
+            .map(|f| crate::map_images::build_minimap_image(&f.view))
+            .unwrap_or_else(placeholder_minimap);
+        let rev = world
+            .get_resource::<crate::ViewFrame>()
+            .map(|f| f.view.revision)
+            .unwrap_or(0);
+        let handle = world.resource_mut::<Assets<Image>>().add(raster);
+        Some((handle, rev))
+    } else {
+        None
+    };
 
     let mut ec = world.entity_mut(entity);
     ec.insert(bn);
@@ -817,6 +842,12 @@ fn apply_components(world: &mut World, data: &SpawnData, entity: Entity, node: &
             ec.insert(image);
         }
     }
+    if let Some((handle, rev)) = minimap {
+        ec.insert((
+            bevy::ui::widget::ImageNode::new(handle),
+            UiMinimap { last_revision: rev },
+        ));
+    }
     ec.insert(UiSpawned { spec: node.clone() });
 }
 
@@ -852,6 +883,39 @@ fn sync_progress(world: &mut World, data: &SpawnData, entity: Entity, node: &UiN
     }
 }
 
+/// 无 ViewFrame 时的小地图占位（深色底）。
+fn placeholder_minimap() -> Image {
+    Image::new_fill(
+        bevy::render::render_resource::Extent3d {
+            width: 282,
+            height: 148,
+            depth_or_array_layers: 1,
+        },
+        bevy::render::render_resource::TextureDimension::D2,
+        &[8, 12, 16, 255],
+        bevy::render::render_resource::TextureFormat::Rgba8UnormSrgb,
+        bevy::asset::RenderAssetUsages::default(),
+    )
+}
+
+/// ViewFrame.revision 变化时重烘所有小地图 widget。
+fn sync_minimap_widgets(
+    mut images: ResMut<Assets<Image>>,
+    frame: Option<Res<crate::ViewFrame>>,
+    mut q: Query<(&mut bevy::ui::widget::ImageNode, &mut UiMinimap)>,
+) {
+    let Some(frame) = frame else {
+        return;
+    };
+    for (mut node, mut mm) in &mut q {
+        if mm.last_revision == frame.view.revision {
+            continue;
+        }
+        mm.last_revision = frame.view.revision;
+        node.image = images.add(crate::map_images::build_minimap_image(&frame.view));
+    }
+}
+
 /// 协议样式 → Bevy Node。
 fn build_node(style: &UiStyle, kind: UiKind) -> Node {
     let overflow = style.overflow.map(|o| bevy::ui::Overflow {
@@ -867,8 +931,14 @@ fn build_node(style: &UiStyle, kind: UiKind) -> Node {
             Some("absolute") => PositionType::Absolute,
             _ => PositionType::Relative,
         },
-        width: style.width.map(UiVal::to_bevy).unwrap_or(Val::Auto),
-        height: style.height.map(UiVal::to_bevy).unwrap_or(Val::Auto),
+        width: style
+            .width
+            .map(UiVal::to_bevy)
+            .unwrap_or(if kind == UiKind::Minimap { Val::Px(282.0) } else { Val::Auto }),
+        height: style
+            .height
+            .map(UiVal::to_bevy)
+            .unwrap_or(if kind == UiKind::Minimap { Val::Px(148.0) } else { Val::Auto }),
         min_width: style.min_width.map(UiVal::to_bevy).unwrap_or(Val::Auto),
         min_height: style.min_height.map(UiVal::to_bevy).unwrap_or(Val::Auto),
         max_width: style.max_width.map(UiVal::to_bevy).unwrap_or(Val::Auto),
@@ -1317,6 +1387,21 @@ mod tests {
         assert_eq!(node, UiNode::default());
         let tree: UiTree = serde_json::from_str("{}").unwrap();
         assert_eq!(tree.root, UiNode::default());
+    }
+
+    #[test]
+    fn minimap_kind_parses_and_defaults_size() {
+        let node: UiNode =
+            serde_json::from_str(r#"{"kind":"minimap","style":{"width":282,"height":148}}"#)
+                .unwrap();
+        assert_eq!(node.kind, UiKind::Minimap);
+        let n = build_node(&node.style, UiKind::Minimap);
+        assert_eq!(n.width, Val::Px(282.0));
+        assert_eq!(n.height, Val::Px(148.0));
+        // 缺省尺寸 282×148。
+        let d = build_node(&UiStyle::default(), UiKind::Minimap);
+        assert_eq!(d.width, Val::Px(282.0));
+        assert_eq!(d.height, Val::Px(148.0));
     }
 
     #[test]
