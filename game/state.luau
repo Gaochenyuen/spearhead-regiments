@@ -147,6 +147,30 @@ function state.into_deploy(s)
 	return s
 end
 
+-- ---------------------------------------------------------------------------
+-- 内置关卡构造（rules/src/game/scenario.rs；建图/开局数据在 rules.scenario）
+-- ---------------------------------------------------------------------------
+
+function state.new_seeded_level(seed, level)
+	return require("rules.scenario").new_seeded_level(seed, level)
+end
+
+function state.new_seeded(seed)
+	return state.new_seeded_level(seed, "OpenField")
+end
+
+function state.new_deploy(seed)
+	return state.into_deploy(state.new_seeded(seed))
+end
+
+function state.new_deploy_level(seed, level)
+	return state.into_deploy(state.new_seeded_level(seed, level))
+end
+
+function state.new_sustain_multiplayer(seed, level)
+	return require("rules.scenario").new_sustain_multiplayer(seed, level)
+end
+
 -- 自定义地图开局（new_custom_deploy_with_difficulty 的数据段）
 -- TODO(rules-port): 桥头堡 ai_configs 特例、campaign 分支（apply_campaign_setup/
 -- enable_sustain/begin_turn）随部署/回合模块移植。
