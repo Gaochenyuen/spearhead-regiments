@@ -40,6 +40,33 @@ local CREATE_OPS: { [string]: boolean } = {
 	new_sustain_multiplayer = true,
 }
 
+-- 更新操作集合：旧 ABI 每条命令开始时用请求 events（harness 恒 []）重置 ui_events，
+-- 命令产生的事件随响应 events 返回。新版对应语义：更新命令开始清空 ui_events，
+-- 测试经 "ui_events" 查询读取（对应旧响应 events 字段）。
+local UPDATE_OPS: { [string]: boolean } = {
+	refresh_ghosts = true,
+	prune_fog_fire_marks = true,
+	move_unit = true,
+	board = true,
+	heli_board = true,
+	heli_unload = true,
+	heli_unload_label = true,
+	disembark = true,
+	toggle_rooftop = true,
+	resupply_from = true,
+	auto_resupply = true,
+	resupply_at_hq = true,
+	enable_sustain = true,
+}
+
+-- Result<T,String> 的 wire 形状：{"Ok":值} / {"Err":文本}
+local function wrap_result(v: any, err: string?): any
+	if err ~= nil then
+		return { Err = err }
+	end
+	return { Ok = v }
+end
+
 function game.command(op: string, args: any): any
 	if op == "ops_smoke" then
 		return require("ops_smoke").run()
@@ -62,10 +89,17 @@ function game.command(op: string, args: any): any
 	-- 测试钩子：直接注入快照（差分测试构造中间局面用；旧版无此操作）
 	if op == "debug_set_state" then
 		current = args.state
+		-- ui_events 为运行时字段（快照剥离）；注入后补空表
+		if current.ui_events == nil then
+			current.ui_events = {}
+		end
 		return state.to_snapshot(current)
 	end
 	if current == nil then
 		return { err = "没有当前对局" }
+	end
+	if UPDATE_OPS[op] then
+		current.ui_events = {}
 	end
 	local v = require("rules.vision")
 	-- 查询（纯函数，不改状态）
@@ -90,6 +124,13 @@ function game.command(op: string, args: any): any
 	if op == "is_unit_visible" then
 		return v.is_unit_visible(current, args.team, args.h)
 	end
+	if op == "supply_range_of" then
+		return require("rules.supply").supply_range_of(current, args.supplier_h)
+	end
+	-- 测试钩子：读取本条更新命令产生的 ui_events（对应旧 ABI 响应 events 字段）
+	if op == "ui_events" then
+		return current.ui_events or {}
+	end
 	-- 更新
 	if op == "refresh_ghosts" then
 		v.refresh_ghosts(current, args.team)
@@ -97,6 +138,42 @@ function game.command(op: string, args: any): any
 	end
 	if op == "prune_fog_fire_marks" then
 		v.prune_fog_fire_marks(current)
+		return nil
+	end
+	local mv = require("rules.movement")
+	if op == "move_unit" then
+		return wrap_result(mv.move_unit(current, args.from, args.path, args.air))
+	end
+	if op == "board" then
+		return wrap_result(mv.board(current, args.vehicle_h, args.cargo_h))
+	end
+	if op == "heli_board" then
+		return wrap_result(mv.heli_board(current, args.heli_h))
+	end
+	if op == "heli_unload" then
+		return wrap_result(mv.heli_unload(current, args.heli_h))
+	end
+	if op == "heli_unload_label" then
+		return wrap_result(mv.heli_unload_label(current, args.heli_h, args.label))
+	end
+	if op == "disembark" then
+		return wrap_result(mv.disembark(current, args.vehicle_h, args.label, args.dest))
+	end
+	if op == "toggle_rooftop" then
+		return wrap_result(mv.toggle_rooftop(current, args.h))
+	end
+	local sup = require("rules.supply")
+	if op == "resupply_from" then
+		return wrap_result(sup.resupply_from(current, args.supplier_h, args.target_h))
+	end
+	if op == "resupply_at_hq" then
+		return wrap_result(sup.resupply_at_hq(current, args.team, args.unit_h))
+	end
+	if op == "auto_resupply" then
+		return sup.auto_resupply(current, args.team)
+	end
+	if op == "enable_sustain" then
+		sup.enable_sustain(current, args.player_per_turn, args.ai_per_turn)
 		return nil
 	end
 	return { err = "尚未实现: " .. op }
