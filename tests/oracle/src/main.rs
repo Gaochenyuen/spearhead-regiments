@@ -535,6 +535,10 @@ fn check_rng() {
 mod dump;
 
 fn main() {
+    if std::env::args().any(|a| a == "--dump-maps") {
+        println!("{}", serde_json::to_string(&dump::dump_maps()).unwrap());
+        return;
+    }
     if std::env::args().any(|a| a == "--dump-catalog") {
         println!("{}", serde_json::to_string(&dump::dump_catalog()).unwrap());
         return;

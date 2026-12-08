@@ -43,9 +43,14 @@ def diff(a, b, path="$"):
         return (path, a, b)
     if isinstance(a, dict):
         for k in sorted(set(a) | set(b)):
+            # serde skip_serializing_if：缺失键与空容器语义相同
             if k not in a:
+                if isinstance(b[k], (dict, list)) and len(b[k]) == 0:
+                    continue
                 return (f"{path}.{k}", "<缺失>", b[k])
             if k not in b:
+                if isinstance(a[k], (dict, list)) and len(a[k]) == 0:
+                    continue
                 return (f"{path}.{k}", a[k], "<缺失>")
             d = diff(a[k], b[k], f"{path}.{k}")
             if d:

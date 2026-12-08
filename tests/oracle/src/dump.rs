@@ -4,6 +4,7 @@
 use serde_json::{json, Value};
 use spearhead_content::catalog::{UnitRules, Weapon};
 use spearhead_content::unit::{EquipmentFaction, UnitKind};
+use spearhead_regiments::map::GameMap;
 
 fn weapon_json(w: &Weapon) -> Value {
     json!({
@@ -86,6 +87,35 @@ pub fn dump_catalog() -> Value {
             "stats_ru": stats_json(d.stats(EquipmentFaction::Ru)),
             "rules_us": rules_json(d.rules_for(EquipmentFaction::Us)),
             "rules_ru": rules_json(d.rules_for(EquipmentFaction::Ru)),
+        }));
+    }
+    Value::Object(out)
+}
+pub fn dump_maps() -> Value {
+    spearhead_regiments::initialize_content();
+    let dir = std::path::Path::new("/home/qiruigao/spearhead-regiments/maps");
+    let mut out = serde_json::Map::new();
+    let mut files: Vec<_> = std::fs::read_dir(dir).unwrap()
+        .flatten().map(|e| e.path())
+        .filter(|p| p.extension().map(|x| x == "json").unwrap_or(false))
+        .collect();
+    files.sort();
+    for path in files {
+        let name = path.file_stem().unwrap().to_string_lossy().to_string();
+        let Ok(custom) = spearhead_content::mapdef::CustomMap::load(&path) else { continue };
+        // scenario.rs 建图段
+        let mut map = GameMap::new(custom.cols, custom.rows);
+        map.time_of_day = custom.time_of_day;
+        for (c, r) in &custom.obstacles { map.add_obstacle(*c, *r); }
+        for (c, r) in &custom.forests { map.add_forest(*c, *r); }
+        map.building_types = custom.building_types.clone();
+        for (c, r) in &custom.buildings { map.add_building(*c, *r); }
+        for (c, r) in &custom.water { map.add_water(*c, *r); }
+        for (c, r) in &custom.roads { map.add_road(*c, *r); }
+        for (c, r, e) in &custom.elevations { map.add_elevation(*c, *r, *e); }
+        out.insert(name, json!({
+            "custom": custom,
+            "game_map": map,
         }));
     }
     Value::Object(out)
