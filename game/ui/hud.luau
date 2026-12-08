@@ -161,6 +161,14 @@ end
 
 -- 顶栏 ---------------------------------------------------------------------
 
+local function difficulty_name(d: string): string
+	if d == "Recruit" then return "新兵" end
+	if d == "Regular" then return "常规" end
+	if d == "Veteran" then return "老兵" end
+	if d == "Elite" then return "精英" end
+	return d
+end
+
 local function level_name(s: any): string
 	if s.custom and s.custom.name then return s.custom.name end
 	if s.level == "OpenField" then return "开阔地遭遇战" end
@@ -194,7 +202,7 @@ local function topbar(s: any, us: any): { [string]: any }
 		chip(phase_text, phase_color, "chip_phase"),
 		chip(map_label .. (if night then " · 夜晚" else " · 白天"), if night then { 150, 170, 230, 255 } else T.gold, "chip_map"),
 		chip(support_text, T.warn, "chip_support"),
-		label(string.format("AI 难度 %s", s.ai_difficulty or "Regular"), 12, T.muted, "text_ai"),
+		label(string.format("AI 难度 %s", difficulty_name(s.ai_difficulty or "Regular")), 12, T.muted, "text_ai"),
 	}
 	if us.fps then table.insert(left_children, label(us.fps, 11, T.muted, "text_fps")) end
 	if us.mode_text and us.mode_text ~= "" then

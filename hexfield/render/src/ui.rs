@@ -320,6 +320,8 @@ pub struct UiStyle {
     pub flex_grow: Option<f32>,
     pub flex_shrink: Option<f32>,
     pub flex_basis: Option<UiVal>,
+    /// no_wrap | wrap | wrap_reverse。
+    pub flex_wrap: Option<String>,
     /// 双轴间距（px）；row_gap/column_gap 可单独覆盖。
     pub gap: Option<f32>,
     pub row_gap: Option<f32>,
@@ -400,6 +402,8 @@ pub struct UiNode {
     pub progress: Option<f32>,
     pub action: Option<UiActionSpec>,
     pub template: Option<String>,
+    /// Luau 空表无法区分数组/对象：空 map 与 null 一律接受为空序列。
+    #[serde(deserialize_with = "crate::view::lenient_vec", default)]
     pub children: Vec<UiNode>,
 }
 
@@ -954,6 +958,11 @@ fn build_node(style: &UiStyle, kind: UiKind) -> Node {
         flex_grow: style.flex_grow.unwrap_or(0.0),
         flex_shrink: style.flex_shrink.unwrap_or(1.0),
         flex_basis: style.flex_basis.map(UiVal::to_bevy).unwrap_or(Val::Auto),
+        flex_wrap: match style.flex_wrap.as_deref() {
+            Some("wrap") => bevy::ui::FlexWrap::Wrap,
+            Some("wrap_reverse") => bevy::ui::FlexWrap::WrapReverse,
+            _ => bevy::ui::FlexWrap::NoWrap,
+        },
         row_gap: Val::Px(style.row_gap.or(style.gap).unwrap_or(0.0)),
         column_gap: Val::Px(style.column_gap.or(style.gap).unwrap_or(0.0)),
         padding: style.padding.to_ui_rect(),
