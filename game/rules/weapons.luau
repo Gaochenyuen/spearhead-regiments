@@ -186,6 +186,9 @@ function W.can_deploy(u)
 	end
 	return false
 end
+function W.is_area_attacker_kind(k)
+	return catalog.rules(k).primary.area_hit ~= nil
+end
 function W.is_area_attacker(u)
 	return rules(u).primary.area_hit ~= nil
 end

@@ -14,12 +14,18 @@ function M.run(args)
 		end
 		local f = combat[op.name]
 		if f == nil then return { err = "unknown combat op " .. op.name } end
-		local ok, r, e = pcall(f, s, op.args[1], op.args[2], op.args[3])
+		local ok, r, e
+		if op.single then
+			ok, r, e = pcall(f, s, op.args)
+		else
+			ok, r, e = pcall(f, s, op.args[1], op.args[2], op.args[3])
+		end
 		if not ok then return { err = tostring(r) } end
 		if r == nil then
 			table.insert(results, { Err = e })
 		else
-			table.insert(results, { Ok = r })
+			-- 旧版 Result<(),_> 的 Ok(()) 序列化为 null
+			table.insert(results, { Ok = if r == true then nil else r })
 		end
 	end
 	return { results = results, state = state.to_snapshot(s), events = s.ui_events }
