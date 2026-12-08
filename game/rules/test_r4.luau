@@ -144,6 +144,10 @@ local function build_state(args: any): any
 		if s.ui_events == nil then
 			s.ui_events = {}
 		end
+		-- serde skip_serializing_if：空 deployed_platoons 缺键
+		if s.deployed_platoons == nil then
+			s.deployed_platoons = {}
+		end
 		if s.custom ~= nil then
 			s.custom = maps.normalize(s.custom)
 		end

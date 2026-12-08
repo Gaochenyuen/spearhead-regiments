@@ -621,6 +621,9 @@ function deployment.buy_platoon_with_loadout(s: any, team: string, index: number
 	if not s.test_mode then
 		s.recruit_points[team] = points - total
 		if s.deploying then
+			if s.deployed_platoons == nil then
+				s.deployed_platoons = {}
+			end
 			table.insert(s.deployed_platoons, cells)
 		end
 	end
@@ -835,7 +838,7 @@ function deployment.undeploy_unit(s: any, team: string, pos: string): (number?, 
 	local name = core.name_with_label(u)
 	-- 整排撤销：swap_remove 保持旧 Vec 顺序语义
 	local cells = { pos }
-	for i, group in s.deployed_platoons do
+	for i, group in s.deployed_platoons or {} do
 		local found = false
 		for _, h in group do
 			if h == pos then
@@ -900,7 +903,11 @@ end
 -- ---------------------------------------------------------------------------
 
 function deployment.btg_deploy(s: any, team: string, kind: any, pos: string, mid_battle: boolean): (any?, string?)
-	return deployment.btg_deploy_with_cargo(s, team, kind, pos, mid_battle, {})
+	local r, err = deployment.btg_deploy_with_cargo(s, team, kind, pos, mid_battle, {})
+	if err ~= nil then
+		return nil, err
+	end
+	return r[1], nil
 end
 
 function deployment.btg_deploy_with_cargo(s: any, team: string, kind: any, pos: string, mid_battle: boolean, cargo: { any }): (any?, string?)
@@ -1285,7 +1292,7 @@ function deployment.apply_campaign_setup(s: any)
 		end
 	end
 	core.elog(s, string.format(
-		"🏛 战役地图「%s」：预置 %d 蓝方 / %d 红方棋子，%d 座大本营、%d 个关键据点；胜利条件 蓝=%s",
+		"🏛 战役地图「%s」：预置 %d 蓝方 / %d 红方棋子，%d 座大本营、%d 个关键据点；胜利条件 蓝=%s（蓝方未达成则由红方获胜）",
 		c.name, mine, foe, hqs, objs,
 		victory_label(c.player_victory or { mode = "capture_all_immediate" })))
 end
