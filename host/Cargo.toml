@@ -10,7 +10,7 @@ path = "src/main.rs"
 
 [dependencies]
 hexfield-ops = { workspace = true }
-hexfield-render = { workspace = true }
+# 窗口接线时恢复：hexfield-render = { workspace = true }
 mlua = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }

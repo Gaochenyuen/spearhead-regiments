@@ -26,9 +26,10 @@ LBO = Path("/home/qiruigao/spearhead-regiments/target/debug/lbo")
 
 
 def canonicalize(obj):
-    """递归排序对象键（列表保序），消除容器顺序差异。"""
+    """递归排序对象键（列表保序），消除容器顺序差异；
+    null 与缺失键视为相同（serde Option vs skip_serializing_if）。"""
     if isinstance(obj, dict):
-        return {k: canonicalize(obj[k]) for k in sorted(obj)}
+        return {k: canonicalize(obj[k]) for k in sorted(obj) if obj[k] is not None}
     if isinstance(obj, list):
         return [canonicalize(x) for x in obj]
     return obj

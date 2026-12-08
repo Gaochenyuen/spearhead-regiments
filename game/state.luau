@@ -1,0 +1,171 @@
+-- 游戏状态模型：与旧版 GameSnapshot JSON 完全同构。
+-- 字段默认值逐条对应 rules/src/game/scenario.rs 构造段。
+local maps = require("content.maps")
+local catalog = require("content.catalog")
+local platoons = require("content.platoons")
+
+local state = {}
+
+function state.hex_key(q, r)
+	return q .. "," .. r
+end
+
+function state.parse_hex(key)
+	local q, r = key:match("^(-?%d+),(-?%d+)$")
+	return { q = tonumber(q), r = tonumber(r) }
+end
+
+-- BTreeMap<Hex,_> 遍历序（(q,r) 数值字典序）——RNG 调用序列一致性关键
+function state.sorted_hex_keys(t)
+	return maps.sorted_hex_keys(t)
+end
+
+function state.team_index(team)
+	if team == "Player" then return 0 end
+	return 1
+end
+
+function state.team_name(idx)
+	if idx == 0 then return "Player" end
+	return "Ai"
+end
+
+local function empty_map()
+	return {
+		cols = 0, rows = 0, time_of_day = "day",
+		obstacles = {}, forests = {}, buildings = {}, water = {}, roads = {},
+		building_types = {}, elevations = {},
+	}
+end
+
+-- 全字段空白快照（serde 默认值）
+function state.blank(seed, difficulty)
+	return {
+		map = empty_map(),
+		level = "Custom",
+		custom = nil,
+		units = {},
+		air_units = {},
+		turn = 0,
+		phase = "Player",
+		rng = ops.rng.new(seed),
+		seed = seed,
+		winner = nil,
+		last_kill_turn = 0,
+		event_log = {},
+		battle_events = {},
+		battle_seq = 0,
+		ghosts = {},
+		deploying = false,
+		platoon_recruitment = false,
+		platoons = platoons.default(),
+		deployed_platoons = {},
+		recruit_points = {},
+		deploy_done = {},
+		smoke = {},
+		revealed_by_contact = {},
+		killed_hexes = {},
+		fog_fire_marks = {},
+		sustain = false,
+		sustain_per_turn = {},
+		sustain_deploying = false,
+		next_label_seq = {},
+		notices = {},
+		initial_points = {},
+		killed_value = {},
+		hq_seen = {},
+		keypoints = {},
+		deploy_regions = {},
+		ai_recruit_plan = {},
+		ai_configs = {},
+		equipment = {},
+		ai_difficulty = difficulty or "Regular",
+		vis_cache = {},
+		company = {},
+		aa_count_last = {},
+		test_mode = false,
+		test_support_free = false,
+		test_placing = false,
+		test_place_team = "Player",
+		recruit_zone_turn = 0,
+		support_points = {},
+		support_pending = {},
+		support_for_ai = false,
+		support_surcharge = {},
+		-- ui_events 为 serde(skip) 运行时字段：快照导出时剥离
+		ui_events = {},
+	}
+end
+
+-- 快照导出：剥离 serde(skip) 字段（ui_events、单位 display_suppression）
+function state.to_snapshot(s)
+	local out = {}
+	for k, v in pairs(s) do
+		if k ~= "ui_events" then out[k] = v end
+	end
+	local function strip_unit(u)
+		local c = {}
+		for k, v in pairs(u) do
+			if k ~= "display_suppression" then c[k] = v end
+		end
+		if c.passengers then
+			local ps = {}
+			for i, p in ipairs(c.passengers) do ps[i] = strip_unit(p) end
+			c.passengers = ps
+		end
+		return c
+	end
+	for _, layer in { "units", "air_units" } do
+		local t = {}
+		for h, u in pairs(out[layer]) do t[h] = strip_unit(u) end
+		out[layer] = t
+	end
+	return out
+end
+
+-- CustomMap 里的 UnitKind 规范化（旧版 serde 会把步兵班写成 {id:{m,n}}）
+local function canonicalize_custom(m)
+	for _, u in m.units or {} do
+		u.kind = catalog.kind_json(catalog.parse_kind(u.kind))
+		local ps = {}
+		for i, c in ipairs(u.passengers or {}) do
+			ps[i] = catalog.kind_json(catalog.parse_kind(c))
+		end
+		u.passengers = ps
+	end
+	return m
+end
+
+-- 部署模式转换（scenario.rs into_deploy）
+function state.into_deploy(s)
+	s.units = {}
+	s.air_units = {}
+	s.support_points = {}
+	s.support_surcharge = {}
+	s.deploying = true
+	s.deploy_done = { Player = false, Ai = false }
+	return s
+end
+
+-- 自定义地图开局（new_custom_deploy_with_difficulty 的数据段）
+-- TODO(rules-port): 桥头堡 ai_configs 特例、campaign 分支（apply_campaign_setup/
+-- enable_sustain/begin_turn）随部署/回合模块移植。
+function state.new_custom_deploy(seed, custom, difficulty)
+	local m = maps.normalize(custom)
+	local eco = maps.economy_for(m, difficulty or "Regular")
+	local s = state.blank(seed, difficulty)
+	s.map = maps.to_game_map(m)
+	s.level = "Custom"
+	s.custom = canonicalize_custom(m)
+	s.recruit_points = { Player = eco.player_points, Ai = eco.ai_points }
+	s.initial_points = { Player = eco.player_points, Ai = eco.ai_points }
+	if string.find(m.name, "桥头堡", 1, true) then
+		-- TODO: company_champion_400() AI 配置数据
+	end
+	if m.campaign then
+		error("campaign 开局尚未移植（apply_campaign_setup/begin_turn）")
+	end
+	return state.into_deploy(s)
+end
+
+return state

@@ -9,6 +9,7 @@
 //! 单位类型 → 模型键映射；引擎核心不认识这些名字。
 
 pub mod aircraft_assets;
+pub mod badge_icons;
 pub mod figures;
 pub mod ifvs;
 pub mod infantry;
@@ -372,6 +373,8 @@ fn setup_pack(world: &mut World) {
     let figures = Arc::new(figures::FigureLibrary::load(&root));
     let mut registry = world.resource_mut::<ModelRegistry>();
     register_military_models(&mut registry, figures);
+    let mut icons = world.resource_mut::<crate::badges::BadgeIcons>();
+    badge_icons::register_badge_icons(&mut icons);
 }
 
 /// 细节档位切换时加载/释放预制模板；版本号变化触发单位重建。

@@ -41,6 +41,7 @@ pub mod hexmap;
 pub mod hvm;
 pub mod input;
 pub mod map_images;
+pub mod markers;
 pub mod material;
 pub mod menu_scene;
 pub mod mesh_kit;

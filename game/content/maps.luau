@@ -64,6 +64,7 @@ end
 
 -- 水域 > 楼房 > 森林 > 道路 优先级消重叠 + 去重（mapdef.rs normalize）
 function maps.normalize(m)
+	m = with_defaults(m)
 	m.water = sort_dedup(m.water)
 	m.buildings = sort_dedup(m.buildings)
 	m.forests = sort_dedup(m.forests)

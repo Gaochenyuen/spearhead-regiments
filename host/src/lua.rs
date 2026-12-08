@@ -30,7 +30,7 @@ impl GameVm {
     pub fn command(&self, op: &str, args: &serde_json::Value) -> serde_json::Value {
         let result: LuaResult<Value> = (|| {
             let command: mlua::Function = self.game.get("command")?;
-            let args_v = self.lua.to_value(args)?;
+            let args_v = sanitize(self.lua.to_value(args)?)?;
             command.call((op, args_v))
         })();
         match result {
@@ -62,6 +62,23 @@ fn load_main(lua: &Lua, game_dir: &Path) -> LuaResult<Table> {
     let src = std::fs::read_to_string(&main)
         .map_err(|e| mlua::Error::external(format!("读取 {} 失败: {e}", main.display())))?;
     lua.load(&src).set_name("game/main.luau").call(())
+}
+
+/// 把 mlua 的 null（LightUserData 空指针）递归替换为 nil：
+/// JSON null 在 Luau 侧应表现为键缺失，与 serde Option 语义一致。
+fn sanitize(value: Value) -> LuaResult<Value> {
+    if let Value::Table(t) = &value {
+        let pairs: Vec<(Value, Value)> = t.clone().pairs::<Value, Value>().collect::<LuaResult<_>>()?;
+        for (k, v) in pairs {
+            if v.is_null() {
+                t.set(k, Value::Nil)?;
+            } else if matches!(v, Value::Table(_)) {
+                let cleaned = sanitize(v)?;
+                t.set(k, cleaned)?;
+            }
+        }
+    }
+    Ok(value)
 }
 
 /// Luau 没有内建 require；实现点分模块名 → game/<path>.luau 的加载器。
@@ -136,7 +153,7 @@ fn install_host_api(lua: &Lua) -> LuaResult<()> {
     let json_decode = lua.create_function(|lua, text: String| {
         let v: serde_json::Value = serde_json::from_str(&text)
             .map_err(|e| mlua::Error::external(format!("JSON 解析: {e}")))?;
-        lua.to_value(&v)
+        sanitize(lua.to_value(&v)?)
     })?;
     host.set("json_decode", json_decode)?;
 

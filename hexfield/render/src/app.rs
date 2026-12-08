@@ -30,7 +30,17 @@ impl Plugin for EnginePlugin {
                 crate::camera::CameraPlugin,
                 crate::world::WorldPlugin,
                 crate::input::InputPlugin,
-            ));
+            ))
+            .add_systems(
+                Update,
+                (
+                    crate::markers::ensure_root,
+                    crate::markers::attach_roots,
+                    crate::markers::sync_markers,
+                    crate::markers::marker_clicks,
+                )
+                    .chain(),
+            );
         #[cfg(feature = "military-models")]
         app.add_plugins(crate::world::models::MilitaryModelsPlugin);
     }

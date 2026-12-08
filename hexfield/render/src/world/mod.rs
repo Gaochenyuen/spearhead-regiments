@@ -62,6 +62,7 @@ impl Plugin for WorldPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<BuiltWorld>()
             .init_resource::<crate::badges::BadgeAssets>()
+            .init_resource::<crate::badges::BadgeIcons>()
             .add_systems(OnExit(AppState::MainMenu), crate::menu_scene::cleanup)
             .add_systems(Update, crate::badges::fulfill_requests)
             .add_systems(PostUpdate, units::publish_marker_anchors)
@@ -81,6 +82,7 @@ impl Plugin for WorldPlugin {
             .init_resource::<highlights::HighlightState>()
             .init_resource::<highlights::PathVisual>()
             .init_resource::<support::SupportMarkerState>()
+            .init_resource::<support::StrikeAircraft>()
             .add_systems(
                 Update,
                 (

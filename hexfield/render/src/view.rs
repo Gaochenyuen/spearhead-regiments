@@ -180,23 +180,134 @@ pub struct GhostView {
     pub turn: i32,
 }
 
+/// 被击毁单位的视觉描述（残骸生成用；游戏侧在弹着事件里下发）。
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
+pub struct KilledView {
+    pub hex: Hex,
+    pub model: String,
+    pub side: u8,
+    #[serde(default)]
+    pub faction: u8,
+    #[serde(default)]
+    pub air: bool,
+    #[serde(default)]
+    pub foot: bool,
+    #[serde(default)]
+    pub label: String,
+}
+
+/// 防空武器对攻击机的一次射击（视觉结果由游戏判定后下发）。
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
+pub struct AaShotView {
+    pub shooter: Hex,
+    #[serde(default)]
+    pub hit: bool,
+    #[serde(default)]
+    pub damaged: bool,
+}
+
 /// 特效事件（游戏 → 引擎，按发生顺序）。键与旧版 UiEvent/VisualEvent
-/// 的视觉语义对应；具体事件集在渲染器移植时补全。
+/// 的视觉语义对应；全部参数通用命名，游戏规则不下沉到引擎。
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 #[serde(tag = "kind")]
 pub enum EffectEvent {
-    /// 开火曳光。
-    Fire { from: Hex, to: Hex, #[serde(default)] miss: bool },
+    /// 开火（曳光/弹道/爆炸/烟幕/残骸）。
+    Fire {
+        from: Hex,
+        to: Hex,
+        #[serde(default)]
+        miss: bool,
+        /// 攻击方 side/标签（用于朝向与步兵开火姿态）。
+        #[serde(default)]
+        side: u8,
+        #[serde(default)]
+        label: String,
+        /// 范围攻击（抛物线 + 多格爆炸）。
+        #[serde(default)]
+        area: bool,
+        /// 烟幕弹（落点烟云，无伤害演出）。
+        #[serde(default)]
+        smoke_shell: bool,
+        /// 副武器/导弹模式（直射弹道）。
+        #[serde(default)]
+        missile: bool,
+        /// 防空导弹模式。
+        #[serde(default)]
+        aa: bool,
+        /// 是否击毁（镜头震动）。
+        #[serde(default)]
+        killed: bool,
+        /// 范围爆炸格集合。
+        #[serde(default)]
+        blast: Vec<Hex>,
+        /// 本次击毁的单位（残骸 + 浓烟）。
+        #[serde(default)]
+        killed_units: Vec<KilledView>,
+        /// 演出延迟（秒）。
+        #[serde(default)]
+        delay: f32,
+    },
     /// 爆炸/击毁。
     Blast { hex: Hex, #[serde(default)] big: bool },
     /// 移动（引擎据此做路径动画；缺省用位置差分）。
-    Move { label: String, side: u8, path: Vec<Hex> },
+    Move {
+        label: String,
+        side: u8,
+        path: Vec<Hex>,
+        #[serde(default)]
+        air: bool,
+        #[serde(default)]
+        delay: f32,
+    },
     /// 烟雾弹落点。
     Smoke { hex: Hex },
-    /// 支援打击。
-    Strike { hex: Hex, #[serde(default, rename = "strike_kind")] kind: String },
+    /// 支援打击演出。
+    Strike {
+        /// 落点中心。
+        hex: Hex,
+        /// 游戏侧支援类型键（不透明，仅日志用）。
+        #[serde(default, rename = "strike_kind")]
+        kind: String,
+        /// 演出样式："barrage"（炮兵齐射）| "smoke"（烟幕）|
+        /// "strafe"（机炮扫射）| "bomb"（制导炸弹）。缺省 "barrage"。
+        #[serde(default)]
+        style: String,
+        #[serde(default)]
+        side: u8,
+        /// 火力覆盖区（齐射每格一发）。
+        #[serde(default)]
+        blast: Vec<Hex>,
+        /// 空中支援实际开火格（按打击顺序）。
+        #[serde(default)]
+        targets: Vec<Hex>,
+        #[serde(default)]
+        killed_units: Vec<KilledView>,
+        /// 防空拦截射击（按顺序）。
+        #[serde(default)]
+        aa_shots: Vec<AaShotView>,
+        /// 攻击机被击落（未实施对地攻击）。
+        #[serde(default)]
+        aircraft_lost: bool,
+        #[serde(default)]
+        delay: f32,
+    },
     /// 自定义（模型包/游戏扩展）。
     Custom { name: String, #[serde(default)] payload: serde_json::Value },
+}
+
+/// 已呼叫、尚未抵达的支援落点标记（游戏侧计算覆盖区后下发）。
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
+pub struct SupportMarkerView {
+    /// 支援类型键（不透明）。
+    #[serde(default)]
+    pub kind: String,
+    /// 落点中心。
+    pub hex: Hex,
+    /// 呼叫方 side（引擎只显示当前观察方自己的标记）。
+    pub side: u8,
+    /// 覆盖区/搜索区格集合。
+    #[serde(default)]
+    pub area: Vec<Hex>,
 }
 
 /// 当前选中单位的持久标识（移动后仍能跟踪）。
@@ -323,6 +434,9 @@ pub struct WorldView {
     pub fog_fire_marks: BTreeMap<Hex, i32>,
     #[serde(default)]
     pub interaction: InteractionView,
+    /// 已呼叫、尚未抵达的支援落点标记。
+    #[serde(default)]
+    pub support_markers: Vec<SupportMarkerView>,
     /// 本视图附带的特效事件（引擎消费后清空）。
     #[serde(default)]
     pub effects: Vec<EffectEvent>,

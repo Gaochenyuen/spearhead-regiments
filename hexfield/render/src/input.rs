@@ -22,6 +22,8 @@ pub enum EngineInput {
     Key { code: KeyCode },
     /// 滚轮滚动（镜头缩放由 CameraPlugin 内部消费）。
     Wheel { x: f32, y: f32 },
+    /// 点击了某个单位的屏幕兵牌。
+    MarkerClick { side: u8, label: String },
 }
 
 /// 宿主可置位以临时屏蔽地图输入（例如播放演出期间）。
