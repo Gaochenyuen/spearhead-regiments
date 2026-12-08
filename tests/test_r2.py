@@ -424,6 +424,10 @@ def part4():
             if rule is not None:
                 s["custom"] = make_custom(cols, rows, rule)
                 s["level"] = "Custom"
+                # 经旧版 serde 往返补默认值，再注入双方（回显一致）
+                suite.old.state = s
+                suite.old.command("prune_fog_fire_marks")
+                s = suite.old.snapshot()
             suite.sync(s)
             return s
 
