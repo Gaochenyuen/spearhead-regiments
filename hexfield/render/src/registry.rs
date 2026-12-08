@@ -453,7 +453,7 @@ mod tests {
 
     fn registry_with(name: &str, foot: bool) -> ModelRegistry {
         let mut r = ModelRegistry::default();
-        r.register(name, foot, |req| {
+        r.register(name, foot, move |req| {
             let mut mb = MeshBuilder::new();
             mb.box_(
                 Vec3::new(0.0, req.hp as f32 * 0.1, 0.0),

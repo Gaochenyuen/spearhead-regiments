@@ -194,7 +194,7 @@ pub enum EffectEvent {
     /// 烟雾弹落点。
     Smoke { hex: Hex },
     /// 支援打击。
-    Strike { hex: Hex, #[serde(default)] kind: String },
+    Strike { hex: Hex, #[serde(default, rename = "strike_kind")] kind: String },
     /// 自定义（模型包/游戏扩展）。
     Custom { name: String, #[serde(default)] payload: serde_json::Value },
 }

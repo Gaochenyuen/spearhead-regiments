@@ -45,7 +45,7 @@ fn jitter(col: i32, row: i32, salt: i32) -> f32 {
     (hash2(col * 31 + salt * 977, row * 17 + salt * 131) - 0.5) * 2.0
 }
 
-fn tile_idx(map: &GameMap, h: Hex) -> Option<i32> {
+fn tile_idx(map: &MapView, h: Hex) -> Option<i32> {
     let (c, r) = hexmap::axial_to_offset(h);
     if c < 0 || r < 0 || c >= map.cols || r >= map.rows {
         None
@@ -55,7 +55,7 @@ fn tile_idx(map: &GameMap, h: Hex) -> Option<i32> {
 }
 
 /// 地貌基准高度（不含海拔）。
-fn base_height(map: &GameMap, h: Hex) -> f32 {
+fn base_height(map: &MapView, h: Hex) -> f32 {
     let (c, r) = hexmap::axial_to_offset(h);
     let j = jitter(c, r, 1) * 0.22;
     if map.water.contains(&h) {

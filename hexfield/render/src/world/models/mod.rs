@@ -25,7 +25,6 @@ use crate::registry::{
 };
 use crate::registry::ModelCache;
 use bevy::prelude::*;
-use infantry::InfantryState;
 use std::sync::Arc;
 
 /// 兵模体系：美制或苏/俄制（模型包内部视觉概念；协议层为 u8）。
@@ -406,7 +405,7 @@ fn sync_templates(
                 height,
             } = template;
             let rotors = vehicle_assets::build_rotors(&rotor_catalog, &name, faction, &mut meshes);
-            let make = |body: Mesh, turret: Option<Mesh>, rotors: Vec<crate::registry::RotorSpec>| UnitModel {
+            let mut make = |body: Mesh, turret: Option<Mesh>, rotors: Vec<crate::registry::RotorSpec>| UnitModel {
                 muzzle: None,
                 body: meshes.add(body),
                 turret: turret.map(|mesh| meshes.add(mesh)),
@@ -444,6 +443,7 @@ pub fn read_bindings<T: serde::de::DeserializeOwned + Default>(dir: &std::path::
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::registry::InfantryState;
 
     fn test_figures() -> Arc<figures::FigureLibrary> {
         Arc::new(figures::FigureLibrary::load(

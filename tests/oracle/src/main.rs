@@ -532,7 +532,13 @@ fn check_rng() {
     println!("rng: OK (6 seeds × 300 mixed draws + serde round-trips)");
 }
 
+mod dump;
+
 fn main() {
+    if std::env::args().any(|a| a == "--dump-catalog") {
+        println!("{}", serde_json::to_string(&dump::dump_catalog()).unwrap());
+        return;
+    }
     // 旧 content 目录解析（只读）。
     std::env::set_var("SPEARHEAD_DATA_ROOT", "/home/qiruigao/spearhead-regiments");
     spearhead_regiments::initialize_content();

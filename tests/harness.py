@@ -35,7 +35,10 @@ def canonicalize(obj):
 
 
 def diff(a, b, path="$"):
-    """返回首个分歧 (path, old, new)；无分歧返回 None。"""
+    """返回首个分歧 (path, old, new)；无分歧返回 None。
+    空容器 {} 与 [] 视为相等（Luau 空表无法区分数组/对象）。"""
+    if isinstance(a, (dict, list)) and isinstance(b, (dict, list)) and len(a) == 0 and len(b) == 0:
+        return None
     if type(a) is not type(b) and not (isinstance(a, (int, float)) and isinstance(b, (int, float))):
         return (path, a, b)
     if isinstance(a, dict):

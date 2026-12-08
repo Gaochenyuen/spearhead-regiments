@@ -19,4 +19,5 @@ serde_json = { workspace = true }
 image = { version = "0.25", default-features = false, features = ["png"] }
 blake3 = "1"
 bytemuck = "1"
+tempfile = "3"
 hexfield-ops = { workspace = true }
