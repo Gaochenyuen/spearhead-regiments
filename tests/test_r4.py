@@ -462,8 +462,8 @@ def part5():
                 s["sustain"] = True
                 s["sustain_per_turn"] = {"Player": 25, "Ai": 25}
             suite.inject(s)
-            suite.step("finish_deploy", {}, snap_filter=begin_turn_filter)
-            # begin_turn 桩的定向断言：旧 turn=0（begin_turn 后复位）、支援点数首发 3
+            suite.step("finish_deploy", {})
+            # begin_turn 已接线（R3b）：全量快照对比 above；定向断言保留
             so = suite.old.snapshot()
             suite.expect("finish_deploy turn 复位", so["turn"], 0)
             suite.expect("finish_deploy 支援首发", so["support_points"].get("Player"), 3)
@@ -472,7 +472,7 @@ def part5():
         s = copy.deepcopy(suite.s)
         s["deploy_done"]["Ai"] = True
         suite.inject(s)
-        r = suite.step("finish_deploy", {}, snap_filter=begin_turn_filter)
+        r = suite.step("finish_deploy", {})
         suite.expect("finish_deploy Ai 已部署日志", r, {"Ok": []})
         print(f"  {suite.checks} 项检查，失败 {suite.fails}")
         return suite.fails
