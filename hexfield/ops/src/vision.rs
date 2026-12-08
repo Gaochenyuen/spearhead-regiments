@@ -426,12 +426,14 @@ mod tests {
         // 精确：me(2,3)→(3,3)=1，(4,3) 森林=+2 → 3，(5,3)=+1 → 4，(6,3) 超预算
         assert_eq!(d[&hex::axial_from_offset(5, 3)], 4);
         assert!(!d.contains_key(&hex::axial_from_offset(6, 3)));
-        // 岩石格（地面 +1）高于观察者：可见但不可穿透
+        // 岩石墙（地面 +1）高于观察者：墙面可见但不可穿透
         let mut g2 = Grid::new(12, 7);
-        g2.add_obstacle(4, 3);
+        for r in 0..7 {
+            g2.add_obstacle(4, r);
+        }
         let d = observer_distances(&g2, &empty, me, 0, 4);
         assert_eq!(d[&hex::axial_from_offset(4, 3)], 2);
-        assert!(!d.contains_key(&hex::axial_from_offset(5, 3)), "岩石后方不可穿透");
+        assert!(!d.contains_key(&hex::axial_from_offset(5, 3)), "岩石墙后方不可穿透");
         // 观察者海拔 +1（屋顶）：可穿透同为 +1 的岩石
         let d = observer_distances(&g2, &empty, me, 1, 4);
         assert!(d.contains_key(&hex::axial_from_offset(5, 3)));

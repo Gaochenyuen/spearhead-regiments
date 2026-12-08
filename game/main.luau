@@ -4,6 +4,13 @@
 local game = {}
 
 function game.command(op: string, args: any): any
+	if op == "ops_smoke" then
+		return require("ops_smoke").run()
+	end
+	if op == "eval" then
+		-- 测试钩子：加载 args.module 并调用 run(args)
+		return require(args.module).run(args)
+	end
 	return { err = "尚未实现: " .. op }
 end
 

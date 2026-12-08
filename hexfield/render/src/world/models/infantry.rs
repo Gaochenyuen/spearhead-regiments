@@ -2,28 +2,28 @@
 use super::figures::FigureLibrary;
 use super::super::mesh_kit::MeshBuilder;
 use super::super::model_kit::*;
-use crate::config::ModelFaction;
+use super::ModelFaction;
 use bevy::prelude::*;
-use crate::rules_api::unit::UnitKind;
+pub use crate::registry::{InfantryState, Motion, WeaponMode};
 
 /// 步兵班组人数（与 Web 版 `soldierCount` 完全一致）。
-pub fn soldier_count(kind: UnitKind, hp: i32) -> i32 {
-    match kind.behavior().base() {
-        UnitKind::BASE_INFANTRY => {
+pub fn soldier_count(kind: &str, hp: i32) -> i32 {
+    match kind {
+        "InfantrySquad" => {
             (hp * 4).clamp(0, 12)
         }
-        UnitKind::SpecialForces => (hp * 4).clamp(0, 8),
+        "SpecialForces" => (hp * 4).clamp(0, 8),
         // 武器班/机械化步兵班 8 人（2 个 4 人小组，受损 1HP 后只剩 1 组）。
-        UnitKind::WeaponsSquad | UnitKind::BASE_MECH => (hp * 4).clamp(0, 8),
+        "WeaponsSquad" | "MechInfantry" => (hp * 4).clamp(0, 8),
         // 迫击炮班 8 人（1 个 8 人炮组）。
-        UnitKind::MortarSquad => (hp * 4).clamp(0, 8),
-        UnitKind::Headquarters => 1,
-        UnitKind::Atgm
-        | UnitKind::Javelin
-        | UnitKind::Sniper
-        | UnitKind::AaInfantry
-        | UnitKind::HmgGunner
-        | UnitKind::Grenadier => 2,
+        "MortarSquad" => (hp * 4).clamp(0, 8),
+        "Headquarters" => 1,
+        "Atgm"
+        | "Javelin"
+        | "Sniper"
+        | "AaInfantry"
+        | "HmgGunner"
+        | "Grenadier" => 2,
         _ => 2,
     }
 }
@@ -290,44 +290,6 @@ fn cyl_rot(
     mb.cylinder_axis(Vec3::new(x, y, z), rt, rb, h, seg, rot, color);
 }
 
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
-pub enum Motion {
-    #[default]
-    Ready,
-    Aim,
-    Rooftop,
-    Cover,
-    StepLeft,
-    StepRight,
-}
-
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
-pub enum WeaponMode {
-    #[default]
-    Primary,
-    Secondary,
-    Third,
-}
-
-impl WeaponMode {
-    pub fn selected(missile: bool, third: bool) -> Self {
-        if third {
-            Self::Third
-        } else if missile {
-            Self::Secondary
-        } else {
-            Self::Primary
-        }
-    }
-}
-
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
-pub struct InfantryState {
-    pub motion: Motion,
-    pub mode: WeaponMode,
-    pub coarse: bool,
-}
-
 impl InfantryState {
     fn stepping(self) -> bool {
         matches!(self.motion, Motion::StepLeft | Motion::StepRight)
@@ -430,11 +392,13 @@ fn station(
 
 /// Build one shared squad mesh for the displayed head count and presentation state.
 pub(super) fn build_infantry_body(
-    figures: &FigureLibrary,    kind: UnitKind,
+    figures: &FigureLibrary,
+    kind: &str,
     faction: ModelFaction,
     hp: i32,
     deployed: bool,
     state: InfantryState,
+    squad_weapon: &str,
     mb: &mut MeshBuilder,
 ) -> Option<Vec3> {
     let mut muzzle = None;
@@ -445,8 +409,8 @@ pub(super) fn build_infantry_body(
         olive: rgb(palette::OLIVE),
         olive_dark: rgb(palette::OLIVE_DARK),
     };
-    match kind.behavior().base() {
-        UnitKind::WeaponsSquad => {
+    match kind {
+        "WeaponsSquad" => {
             // 8 人 = 2 个 4 人小组：火力组（中型机枪）+ 支援组（按当前模式选择
             // 反坦克导弹/榴弹发射器）。受损 1HP 后只保留当前模式的一个 4 人组。
             let two_teams = n >= 8;
@@ -507,10 +471,10 @@ pub(super) fn build_infantry_body(
                 );
             }
         }
-        UnitKind::HmgGunner | UnitKind::Grenadier | UnitKind::Atgm => {
-            let weapon = match kind.behavior().base() {
-                UnitKind::HmgGunner => Station::MachineGun,
-                UnitKind::Grenadier => Station::Grenade,
+        "HmgGunner" | "Grenadier" | "Atgm" => {
+            let weapon = match kind {
+                "HmgGunner" => Station::MachineGun,
+                "Grenadier" => Station::Grenade,
                 _ => Station::Missile,
             };
             muzzle = station(
@@ -522,11 +486,11 @@ pub(super) fn build_infantry_body(
                 Vec3::ZERO,
                 n,
                 weapon,
-                deployed || kind.behavior() == UnitKind::Atgm,
+                deployed || kind == "Atgm",
                 true,
             );
         }
-        UnitKind::MortarSquad => {
+        "MortarSquad" => {
             let origin = Vec3::new(0.55, 0., 0.);
             if !state.stepping() {
                 push_mortar_emplacement(mb, origin, kit);
@@ -570,31 +534,20 @@ pub(super) fn build_infantry_body(
         _ => {
             for (i, slot) in squad_slots(n).into_iter().enumerate() {
                 let specialist = i % 4 == 0;
-                let (pose, weapon) = match (kind.behavior(), state.mode, specialist) {
-                    (UnitKind::Sniper, _, true) => ("prone", "scope"),
-                    (UnitKind::Javelin, _, true) => ("kneel", "guided"),
-                    (UnitKind::AaInfantry, _, true) => ("aim", "aa"),
+                let (pose, weapon) = match (kind, state.mode, specialist) {
+                    ("Sniper", _, true) => ("prone", "scope"),
+                    ("Javelin", _, true) => ("kneel", "guided"),
+                    ("AaInfantry", _, true) => ("aim", "aa"),
                     (_, WeaponMode::Secondary, true) => ("kneel", "tube"),
-                    (UnitKind::SpecialForces, WeaponMode::Third, true) => ("prone", "scope"),
-                    (k, WeaponMode::Third, true)
-                        if matches!(
-                            k.squad_loadout(),
-                            Some(l) if l.n == crate::rules_api::unit::SquadNWeapon::Gpmg
-                        ) =>
-                    {
-                        ("aim", "mg")
-                    }
+                    ("SpecialForces", WeaponMode::Third, true) => ("prone", "scope"),
+                    (_, WeaponMode::Third, true) if squad_weapon == "gpmg" => ("aim", "mg"),
                     (_, WeaponMode::Third, true) => ("aim", "under"),
-                    (k, WeaponMode::Primary, false)
-                        if i % 4 == 2
-                            && matches!(
-                                k.squad_loadout(),
-                                Some(l) if l.n == crate::rules_api::unit::SquadNWeapon::UnderbarrelGrenade
-                            ) =>
+                    (_, WeaponMode::Primary, false)
+                        if i % 4 == 2 && squad_weapon == "under" =>
                     {
                         ("ready", "under")
                     }
-                    (UnitKind::SpecialForces, _, _) => ("kneel", "rifle"),
+                    ("SpecialForces", _, _) => ("kneel", "rifle"),
                     _ if i % 4 == 1 => ("aim", "rifle"),
                     _ => ("ready", "rifle"),
                 };
@@ -620,12 +573,14 @@ pub(super) fn build_infantry_body(
 mod tests {
     use super::*;
 
+    const INFANTRY_KINDS: &[&str] = &[
+        "InfantrySquad", "MechInfantry", "SpecialForces", "WeaponsSquad", "MortarSquad",
+        "Atgm", "Javelin", "Sniper", "AaInfantry", "HmgGunner", "Grenadier",
+    ];
+
     #[test]
     fn every_display_state_resolves_to_a_blender_figure() {
-        for &kind in UnitKind::all_recruitable()
-            .iter()
-            .filter(|kind| kind.is_infantry())
-        {
+        for &kind in INFANTRY_KINDS {
             for motion in [
                 Motion::Ready,
                 Motion::Aim,
@@ -644,7 +599,7 @@ mod tests {
                         (ModelFaction::Ru, true, true),
                     ] {
                         let mut mesh = MeshBuilder::new();
-                        let muzzle = build_infantry_body(super::super::figures::test_library(), 
+                        let muzzle = build_infantry_body(super::super::figures::test_library(),
                             kind,
                             faction,
                             1,
@@ -654,9 +609,10 @@ mod tests {
                                 mode,
                                 coarse,
                             },
+                            "",
                             &mut mesh,
                         );
-                        assert!(!mesh.is_empty(), "{kind:?} {motion:?} {mode:?}");
+                        assert!(!mesh.is_empty(), "{kind} {motion:?} {mode:?}");
                         if motion == Motion::Aim {
                             assert!(muzzle.is_some_and(|p| p.is_finite() && p.y > 0.));
                         }
@@ -668,47 +624,47 @@ mod tests {
 
     #[test]
     fn weapons_and_mortar_squads_scale_four_men_per_hp() {
-        assert_eq!(UnitKind::WeaponsSquad.max_hp(), 2);
-        assert_eq!(UnitKind::mech_squad().max_hp(), 2);
-        assert_eq!(UnitKind::MortarSquad.max_hp(), 2);
-        assert_eq!(soldier_count(UnitKind::WeaponsSquad, 2), 8);
-        assert_eq!(soldier_count(UnitKind::WeaponsSquad, 1), 4);
-        assert_eq!(soldier_count(UnitKind::mech_squad(), 2), 8);
-        assert_eq!(soldier_count(UnitKind::mech_squad(), 1), 4);
-        assert_eq!(soldier_count(UnitKind::MortarSquad, 2), 8);
-        assert_eq!(soldier_count(UnitKind::MortarSquad, 1), 4);
+        assert_eq!(soldier_count("WeaponsSquad", 2), 8);
+        assert_eq!(soldier_count("WeaponsSquad", 1), 4);
+        assert_eq!(soldier_count("MechInfantry", 2), 8);
+        assert_eq!(soldier_count("MechInfantry", 1), 4);
+        assert_eq!(soldier_count("MortarSquad", 2), 8);
+        assert_eq!(soldier_count("MortarSquad", 1), 4);
     }
 
     #[test]
     fn weapon_squad_models_rebuild_with_fewer_figures() {
         let mut full = MeshBuilder::new();
-        build_infantry_body(super::super::figures::test_library(), 
-            UnitKind::WeaponsSquad,
+        build_infantry_body(super::super::figures::test_library(),
+            "WeaponsSquad",
             ModelFaction::Us,
             2,
             true,
             InfantryState::default(),
+            "",
             &mut full,
         );
         let mut reduced = MeshBuilder::new();
-        build_infantry_body(super::super::figures::test_library(), 
-            UnitKind::WeaponsSquad,
+        build_infantry_body(super::super::figures::test_library(),
+            "WeaponsSquad",
             ModelFaction::Us,
             1,
             true,
             InfantryState::default(),
+            "",
             &mut reduced,
         );
         assert!(!full.is_empty());
         assert!(!reduced.is_empty());
 
         let mut mortar = MeshBuilder::new();
-        build_infantry_body(super::super::figures::test_library(), 
-            UnitKind::MortarSquad,
+        build_infantry_body(super::super::figures::test_library(),
+            "MortarSquad",
             ModelFaction::Us,
             2,
             true,
             InfantryState::default(),
+            "",
             &mut mortar,
         );
         assert!(!mortar.is_empty());

@@ -6,18 +6,14 @@
 //! 旧存档可直接反序列化为本类型并继续抽样。
 
 use rand::distributions::{Distribution, Standard};
-use rand::rngs::StdRng;
 use rand::seq::SliceRandom;
-use rand::{RngCore, SeedableRng};
+use rand::{Rng as _, RngCore, SeedableRng};
 use rand_chacha::ChaCha12Rng;
 
 /// ChaCha12 随机数生成器（可序列化，流与 `ChaCha12Rng` 逐位一致）。
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 #[serde(transparent)]
 pub struct Rng(ChaCha12Rng);
-
-#[allow(dead_code)]
-type _AssertStdRngIsNotUsed = StdRng;
 
 impl Rng {
     /// 与 `ChaCha12Rng::seed_from_u64` 完全一致的种子展开。
@@ -94,6 +90,7 @@ impl SeedableRng for Rng {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use rand::Rng as _;
 
     #[test]
     fn same_seed_same_stream() {

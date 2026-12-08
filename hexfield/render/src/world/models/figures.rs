@@ -1,6 +1,6 @@
 //! Indexed Blender figures, baked in metres (+X forward, +Y up).
 use super::MeshBuilder;
-use crate::config::ModelFaction;
+use super::ModelFaction;
 use bevy::prelude::*;
 use std::{collections::HashMap, path::Path};
 

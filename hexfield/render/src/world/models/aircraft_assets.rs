@@ -6,10 +6,10 @@
 //! 文件缺失时回退到程序化喷气机，保证空中支援仍然可见。
 
 use super::vehicle_assets;
-use crate::config::{AssetRoot, ModelFaction};
+use crate::config::AssetRoot;
+use super::ModelFaction;
 use crate::world::mesh_kit::{rgb, MeshBuilder};
 use bevy::prelude::*;
-use crate::rules_api::game::SupportKind;
 use std::collections::HashMap;
 use std::path::Path;
 
@@ -45,7 +45,7 @@ impl FromWorld for AircraftAssets {
         let root = world
             .get_resource::<AssetRoot>()
             .map(|r| r.0.clone())
-            .unwrap_or_else(crate::rules_api::datadir::art_root);
+            .unwrap_or_else(|| crate::config::resolve_assets_dir(&None));
         let dir = root.join("models/aircraft");
         let mut meshes = world.resource_mut::<Assets<Mesh>>();
         let mut models: HashMap<(ModelFaction, usize), Handle<Mesh>> = HashMap::new();
@@ -63,11 +63,8 @@ impl FromWorld for AircraftAssets {
 impl AircraftAssets {
     /// 该装备体系执行某种空中支援的机型：机炮用 A-10 / Su-25，
     /// 制导炸弹用 F-16 / Su-34。没有交付模型时用程序化喷气机。
-    pub fn pick(&self, faction: ModelFaction, kind: SupportKind) -> Handle<Mesh> {
-        let index = match kind {
-            SupportKind::GuidedBomb => 1,
-            _ => 0,
-        };
+    pub fn pick(&self, faction: ModelFaction, slot: usize) -> Handle<Mesh> {
+        let index = slot.min(1);
         self.models
             .get(&(faction, index))
             .cloned()
@@ -187,7 +184,7 @@ mod tests {
 
     #[test]
     fn delivered_aircraft_meshes_load() {
-        let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../assets/models/aircraft");
+        let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/models/aircraft");
         assert_eq!(aircraft_files(&dir).count(), 4);
         for (faction, slot, file) in aircraft_files(&dir) {
             let template = vehicle_assets::load_template(&dir.join(&file))
