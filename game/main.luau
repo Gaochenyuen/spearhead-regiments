@@ -93,6 +93,10 @@ function game.command(op: string, args: any): any
 		if current.ui_events == nil then
 			current.ui_events = {}
 		end
+		-- 注入的 custom 补 serde 默认值（与旧版反序列化语义一致）
+		if current.custom ~= nil then
+			current.custom = require("content.maps").normalize(current.custom)
+		end
 		return state.to_snapshot(current)
 	end
 	if current == nil then
