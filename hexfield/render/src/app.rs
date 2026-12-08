@@ -16,7 +16,7 @@ use bevy::render::view::RenderLayers;
 use bevy::window::WindowResolution;
 use std::path::PathBuf;
 
-/// 引擎总插件：相机 + 世界 + 输入 +（可选）内置军事模型包。
+/// 引擎总插件：相机 + 世界 + 输入 + 声明式 UI 套件 +（可选）内置军事模型包。
 pub struct EnginePlugin;
 
 impl Plugin for EnginePlugin {
@@ -30,6 +30,7 @@ impl Plugin for EnginePlugin {
                 crate::camera::CameraPlugin,
                 crate::world::WorldPlugin,
                 crate::input::InputPlugin,
+                crate::ui::UiKitPlugin,
             ))
             .add_systems(
                 Update,

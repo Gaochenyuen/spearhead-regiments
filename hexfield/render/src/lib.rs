@@ -20,11 +20,15 @@
 //! 3. 状态：[`config::AppState`]（MainMenu/InGame）；进入 InGame 后
 //!    WorldPlugin 按 `view.scene_revision` 重建场景、按视图差分同步单位。
 //! 4. 事件：
-//!    - 引擎 → 宿主：[`input::EngineInput`]（Hover/Click/Key/Wheel），宿主
-//!      drains 后转发给脚本层；
+//!    - 引擎 → 宿主：[`input::EngineInput`]（Hover/Click/Key/Wheel）与
+//!      [`ui::UiAction`]（声明式 UI 按钮动作），宿主 drains 后转发给脚本层；
 //!    - 宿主 → 引擎：[`camera::CameraFocus`] / [`camera::CameraShake`]。
 //! 5. 模型扩展：关闭 default features 后 [`registry::ModelRegistry`] 为空，
 //!    宿主用 `register(name, foot, builder)` 注册自己的模型包。
+//! 6. 声明式 UI：[`ui::UiFrame`]`{tree, revision}` 下发 widget 树 JSON
+//!    （[`ui::UiTree`] 协议），引擎按 id diff 实例化 Bevy UI；模板库
+//!    [`ui::TemplateLibrary`] / 主题 [`ui::UiTheme`] 可被游戏覆盖扩展；
+//!    [`ui::PointerOverUi`] 供输入门控。MainMenu/InGame 都可用。
 //!
 //! ## 无头截图
 //!
@@ -48,6 +52,7 @@ pub mod mesh_kit;
 pub mod perf;
 pub mod presentation;
 pub mod registry;
+pub mod ui;
 pub mod view;
 pub mod world;
 
@@ -69,4 +74,5 @@ impl ViewFrame {
 pub use app::EnginePlugin;
 pub use config::{AppState, EngineConfig};
 pub use input::EngineInput;
+pub use ui::{UiAction, UiFrame, UiKitPlugin};
 pub use view::{InteractionView, MapView, SideStyle, UnitView, WorldView as WorldViewProtocol};

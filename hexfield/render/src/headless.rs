@@ -1,7 +1,8 @@
 //! 无头渲染截图（CI / 视觉回归）：不创建窗口，直接渲染到离屏纹理并保存 PNG。
 //!
 //! - [`scene`]：把任意 [`WorldView`] 渲染成一张战场截图；
-//! - [`gallery`]：模型陈列馆，并排渲染内置模型包的全部模型键。
+//! - [`gallery`]：模型陈列馆，并排渲染内置模型包的全部模型键；
+//! - [`ui`]：把任意 [`crate::ui::UiTree`] 渲染成一张 UI 截图（阶段 2b）。
 //!
 //! 旧版的对局演示驱动（demo_driver/support_demo/菜单脚本）属于游戏逻辑，
 //! 已移除；宿主可以用连续 ViewFrame 自行驱动播放。
@@ -86,6 +87,88 @@ pub fn scene(
 fn enter_battle(world: &mut World) {
     let target = make_offscreen_target(world);
     world.insert_resource(RenderTargetImage(Some(target)));
+    world.resource_mut::<NextState<AppState>>().set(AppState::InGame);
+}
+
+/// 无头 UI 截图：渲染一帧声明式 UI 树并保存 PNG（不创建战场）。
+///
+/// 自带一个清屏的 UI 相机（背景 = 主题 bg 色），引擎的 HUD 自举相机
+/// 检测到已有 Camera2d 时跳过。世界系统因缺少 ViewFrame 全部空转。
+pub fn ui(
+    tree: crate::ui::UiTree,
+    cfg: EngineConfig,
+    output: PathBuf,
+    assets: Option<PathBuf>,
+) -> (App, Duration) {
+    let assets = resolve_assets_dir(&assets);
+    println!(
+        "[hexfield] 无头 UI 渲染：{}×{} → {}",
+        cfg.width,
+        cfg.height,
+        output.display()
+    );
+    crate::device::warn_if_power_limited();
+    let tick = Duration::from_secs_f64(1.0 / 30.0);
+
+    let mut app = App::new();
+    app.insert_resource(cfg.clone())
+        .insert_resource(AssetRoot(assets.clone()))
+        .insert_resource(PointerState::default())
+        .insert_resource(crate::ui::UiFrame {
+            tree: Some(tree),
+            revision: 1,
+        })
+        .insert_resource(ClearColor(Color::srgb_u8(7, 10, 14)))
+        .insert_resource(HeadlessRender {
+            width: cfg.width,
+            height: cfg.height,
+            frames: 90,
+            output: output.clone(),
+        })
+        .insert_resource(ShotState {
+            requested: false,
+            waited: 0,
+        })
+        .insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(tick))
+        .add_plugins(
+            DefaultPlugins
+                .set(AssetPlugin {
+                    file_path: assets.to_string_lossy().to_string(),
+                    ..default()
+                })
+                .set(crate::device::render_plugin())
+                .set(WindowPlugin {
+                    primary_window: None,
+                    exit_condition: ExitCondition::DontExit,
+                    close_when_requested: false,
+                })
+                .disable::<WinitPlugin>(),
+        )
+        .init_state::<AppState>()
+        .add_plugins(crate::app::EnginePlugin)
+        .add_systems(Startup, setup_ui_shot)
+        .add_systems(Update, (trigger_shot, finish_shot));
+    crate::app::configure_gizmos(&mut app);
+    (app, tick)
+}
+
+/// Startup：离屏目标 + 清屏 UI 相机；进入 InGame（无 ViewFrame，世界空转）。
+fn setup_ui_shot(world: &mut World) {
+    let target = make_offscreen_target(world);
+    world.insert_resource(RenderTargetImage(Some(target.clone())));
+    let msaa = crate::config::msaa_setting(world.resource::<EngineConfig>().msaa);
+    world.spawn((
+        Camera2d,
+        bevy::ui::IsDefaultUiCamera,
+        Camera {
+            hdr: false,
+            order: 0,
+            clear_color: bevy::render::camera::ClearColorConfig::Default,
+            target: bevy::render::camera::RenderTarget::Image(target.into()),
+            ..default()
+        },
+        msaa,
+    ));
     world.resource_mut::<NextState<AppState>>().set(AppState::InGame);
 }
 

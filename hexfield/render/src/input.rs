@@ -61,6 +61,7 @@ fn pick_and_click(
     camera: Query<(&Camera, &GlobalTransform), With<MainCamera>>,
     frame: Option<Res<ViewFrame>>,
     pointer: Res<PointerState>,
+    over_ui_res: Res<crate::ui::PointerOverUi>,
     modal: Res<ModalState>,
     blocked: Res<InputBlocked>,
     buttons: Res<ButtonInput<MouseButton>>,
@@ -79,6 +80,7 @@ fn pick_and_click(
         return;
     }
     let over_ui = pointer.over_ui
+        || over_ui_res.0
         || ui_interactions
             .iter()
             .any(|i| !matches!(i, bevy::prelude::Interaction::None));

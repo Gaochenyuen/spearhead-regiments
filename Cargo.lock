@@ -2314,6 +2314,7 @@ version = "0.1.0"
 dependencies = [
  "bevy",
  "hexfield-ops",
+ "hexfield-render",
  "mlua",
  "rand",
  "serde",

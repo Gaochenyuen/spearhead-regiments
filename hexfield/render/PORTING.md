@@ -209,3 +209,131 @@ cargo run -p hexfield-render --example gallery -- --out-dir /tmp/hexfield
 cargo run -p hexfield-render --example gallery -- --out-dir /tmp/hexfield
 # scene.png 现在包含兵牌/血条/高亮/路径/支援标记（见 shots/scene_stage2a.png）
 ```
+
+---
+
+# 阶段 2b 移植报告（声明式 UI 套件）
+
+验证：`cargo check -p hexfield-render`（default 与 --no-default-features）✅ 0 warning；
+`cargo test -p hexfield-render --lib` **59/59 通过**（阶段1+2a 35 项 + 新增 24 项）；
+无头实机渲染验证（RTX 3090 / Vulkan）：`shots/ui_gallery.png`（模板全家福 +
+中文文本 + 绝对定位角标 + 第 40 帧 revision 2 按 id diff 更新进度条/标签）；
+阶段 2a 场景截图回归无变化。
+
+## 新增文件
+
+| 文件 | 旧来源 | 说明 |
+| --- | --- | --- |
+| ui.rs | 新写（契约） | UiTree 协议 + UiKitPlugin + 实例化/diff/按钮交互/指针门控/滚轮滚动 |
+| ui/templates.rs | ui/src/widgets/{mod,layout}.rs + ui/layouts/{menu,battle}.json + interface/primitives.rs + interface/ui/mod.rs(button_interaction/update_pointer/scroll_panels) | UiTheme 主题常量 + 命名模板库（纯函数展开，可单测） |
+| examples/ui_gallery.rs | 新写 | 示例树离屏渲染 PNG + revision diff 演示 |
+| headless.rs `ui()` | 新写 | 无头 UI 截图（自带清屏 UI 相机；世界系统空转） |
+
+## UiTree 协议（ui.rs，serde）
+
+- `UiTree { root: UiNode }`；`UiFrame { tree: Option<UiTree>, revision: u64 }`（资源）。
+- `UiNode { id: Option<String>, kind, style, text, image, progress, action, template, children }`。
+  - `kind`: `"node"|"text"|"button"|"image"|"progress"|"scroll"`（缺省 node）。
+  - `text: TextSpec { content, font_size(缺省14), color, bold?, align(left|center|right), line_height?(px) }`。
+    **任何 kind 带 text 都会渲染文字**（Button 同实体文字，Bevy 允许）；
+    bold 需要 assets/fonts/NotoSansSC-Bold.otf，缺失回退 Regular。
+  - `image`: asset 相对路径（AssetServer.load）；`progress`: 0..=1。
+  - `action: UiActionSpec { id, kind, payload: serde_json::Value }` → Pressed 时
+    原样发 `UiAction { id, kind, payload }` 事件（宿主 drain 转发 Luau）。
+    带 action 的任意节点都可点击（不限 button）。
+  - `template`: 引用命名模板（见下）。
+- `UiStyle`（全可选，缺省=Bevy Node 默认）：width/height/min/max（`UiVal`）、
+  flex_direction、justify_content、align_items/align_self、flex_grow/shrink/basis、
+  gap/row_gap/column_gap、padding/margin（`UiEdges` 四边）、background、
+  border `{width, color}`、radius、position_type(relative|absolute)、left/right/top/bottom、
+  z_index/global_z_index、opacity(0..1，乘入背景/边框/文字/图片 alpha)、
+  overflow(visible|clip|scroll|hidden，可 {x,y})、display(flex|none)、
+  **block**（扩展字段：FocusPolicy::Block + Interaction，模态面板拦截指针）。
+- 颜色统一 `UiColor = [f32; 4]` sRGBA **0..=255**（与旧 u8 主题常量逐值对应）。
+- `UiVal` JSON：数字=px、`"50%"`、`"12px"`、`"auto"`、`{"px":N}`/`{"percent":N}`。
+- `UiEdges` JSON：单数字=四边同值，或 `{left,right,top,bottom}`（支持 all/horizontal/vertical
+  简写，优先级 all→horizontal/vertical→单边）。
+- progress：轨道=主题 panel_light、填充=style.background（缺省 accent）、
+  高度缺省 8px、overflow clip；填充子节点引擎管理（UiProgressFill），不参与用户 children diff。
+- scroll：缺省 overflow x=clip/y=scroll；滚轮按 UiStack 几何命中找最近可滚动祖先
+  （旧 scroll_panels 逐值移植：Line×72 / Pixel×2.5）。
+
+## 实例化与 diff
+
+- `UiKitPlugin`（已加入 EnginePlugin）：Startup 加载字体；Update 链
+  ensure_ui_kit_root → sync_ui_tree → button_interaction → update_pointer_over_ui → scroll_panels。
+  **MainMenu/InGame 都运行**（树内容由游戏决定）。
+- UI 根 `UiKitRoot` 挂在阶段 2a 的 `markers::HudRoot` 下（GlobalZIndex 0，兵牌根 -1 在其下）；
+  UI 相机复用 `markers::ensure_ui_camera` 自举（宿主/示例自带 Camera2d 时跳过）。
+- revision 变化时：模板展开（纯函数）→ 按 id diff：
+  **双方都有 id 且相同、kind 相同 → 复用实体**（规格全等则整棵子树跳过组件写入）；
+  无 id / id 变化 / kind 变化 → 该子树 despawn 重建；索引配对，尾部增删 Drop/Add；
+  `replace_children` 保持顺序。独占系统直接 World 递归增删改。
+- 按钮交互逐值移植旧 button_interaction：Hovered ×1.18、Pressed ×1.35（clamp 1）、
+  None 恢复 ButtonBase；Pressed 发 UiAction。
+- `PointerOverUi(bool)` 资源每帧更新（旧 update_pointer 逐值：Interaction 非 None，
+  或几何命中 overflow.y==Scroll / FocusPolicy::Block 的可见面板），
+  **同步写入 PointerState.over_ui** → input.rs（已加 PointerOverUi 显式判断）与
+  camera.rs 据此门控；与 InputBlocked/ModalState 配合。
+
+## 命名模板库（ui/templates.rs）
+
+`TemplateLibrary` 资源：`register(name, fn(&UiNode,&UiTheme)->UiNode)` 覆盖/扩展；
+`expand()` 递归展开（组合模板可再引用模板，深度限 32，未知模板报错）。
+参数约定：text=第一文本槽；首个 text 子节点=第二文本槽（其余 children 追加为内容）；
+text.color=accent（chip/tag/label/para）；battle_button accent 优先 style.border.color；
+style.width=menu_button 宽（缺省 420）；style.max_width=para 最大宽（缺省 420）；
+action/id 绑定到模板根；内部节点派生 `{id}/title` 等子 id 保证 diff 稳定。
+label/para 透传引用节点 style（可绝对定位）。
+
+| 模板（别名） | 视觉参数（逐值保留） |
+| --- | --- |
+| full_screen_panel (panel) | 绝对定位 100%×100%、列向、padding 22、gap 10、bg #030507e6、block |
+| para (paragraph) | 宽 100%、max_width 420、字号 12、色 accent（可覆盖） |
+| stat_row (stat) | 宽 100% space_between、align flex_start、gap 10；键 11.5 muted；值 11.5 text、max_width 66% |
+| tag_chip (tag) | padding 7/2、边框 1 accent α0.38、bg accent α0.12、圆角 3、文字 10.5 accent |
+| menu_button (button) + _primary/_danger/_ghost | 宽 420、下边距 7、padding 16/10、边框 1 button_border、圆角 4、文字 15 |
+| toolbar_button + _primary/_danger/_ghost | padding 8/4、边框 1 button_border、圆角 3、文字 12、居中、宽自适应 |
+| battle_button | 186×64、列向居中、gap 3、边框 1 accent α0.72、bg #101b24f5、圆角 6；标题 20 text、提示 10.5 accent |
+| chip | padding 8/3、边框 1 accent α0.35、bg accent α0.12、圆角 3、文字 12 accent |
+| label | 字号 12、色 accent（可覆盖） |
+| divider | 宽 100%、高 1、上下边距 5、border α0.45 |
+
+ButtonKind 配色（旧 layout.rs Paint 逐值）：Normal bg (24,38,48,245) / Primary
+(28,104,140,250) / Danger (128,46,40,245) / Ghost 透明；fg Primary|Danger 白、
+Ghost muted、Normal text；边框 theme.border α0.7（Ghost α0）。
+
+UiTheme 常量（旧 Theme::new 逐值）：bg (7,10,14)、panel (12,18,24,235)、
+panel_light (24,34,44,240)、border (70,92,108,160)、accent (86,184,232)、
+red (226,96,79)、gold (216,178,92)、green (104,196,128)、text (217,226,234)、
+muted (139,152,165)、warn (240,168,72)；hp_color ≥0.66 绿 / ≥0.34 金 / 其余红。
+中文字体 assets/fonts/NotoSansSC-Regular.otf（UiFont 资源，Startup 加载）。
+
+## 宿主接线（阶段 2b）
+
+- 资源：`UiFrame { tree, revision }`（宿主从 Luau 解析 JSON 写入并 bump revision；
+  tree=None 清空）；`UiTheme`/`TemplateLibrary`（可覆盖扩展）；`PointerOverUi`（只读门控）。
+- 事件：`UiAction { id, kind, payload }`（引擎→宿主，drain 转发脚本层）。
+- 模板注册：`TemplateLibrary::register("my_widget", |node, theme| ...)`。
+- 旧 UiAction 枚举（Start/Save/ToggleHelp…）全部不下沉——引擎只回传不透明
+  {id,kind,payload}，语义由宿主脚本解释。
+
+## 剥离的逻辑（阶段 2b）
+
+- 旧 ui crate 的全部具体界面（hud/menu/modals/deploy_panel/btg_panel/support_panel）：
+  不移植——由游戏脚本用本协议组合。
+- `UiAction` 游戏语义枚举、`GameCommand` 热键、`UiState`/`MenuUi`/`HudSync` 等
+  界面状态：移除（宿主自管）。
+- 旧 `ExternalUi`/`native_screen` 门控：移除（套件常开，树内容即状态）。
+- `bindings.rs` 的 ui.json 动作绑定与动态库 layout 覆盖（STUDIO_UI_LIBRARY）：
+  移除；模板覆盖改用 TemplateLibrary::register。
+- 兵牌 ButtonBase 悬停增亮（阶段 2a 注明未移植）：本阶段按钮通用增亮已移植，
+  兵牌仍走 MarkerClick（不加增亮，保持阶段 2a 行为）。
+
+## 运行无头 UI gallery
+
+```bash
+cargo run -p hexfield-render --example ui_gallery -- --out /tmp/hexfield/ui_gallery.png
+# 可选 --width/--height；第 40 帧自动 bump revision 演示按 id diff。
+# 产物：hexfield/render/shots/ui_gallery.png
+```

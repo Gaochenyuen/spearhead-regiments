@@ -8,6 +8,28 @@
 //! - 会话播放状态 → 游戏侧按播放步发出 successive WorldView + 特效事件。
 
 use std::collections::{BTreeMap, BTreeSet};
+use serde::Deserialize as _;
+
+/// Luau 空表无法区分数组/对象：空 map 与 null 一律接受为空序列。
+pub fn lenient_vec<'de, D, T>(d: D) -> Result<Vec<T>, D::Error>
+where D: serde::Deserializer<'de>, T: serde::de::DeserializeOwned {
+    let v = serde_json::Value::deserialize(d)?;
+    match v {
+        serde_json::Value::Array(a) => a.into_iter()
+            .map(|x| serde_json::from_value(x).map_err(serde::de::Error::custom)).collect(),
+        serde_json::Value::Object(m) if m.is_empty() => Ok(Vec::new()),
+        serde_json::Value::Null => Ok(Vec::new()),
+        _ => Err(serde::de::Error::custom("expected sequence")),
+    }
+}
+
+/// 同 lenient_vec，用于 BTreeSet 字段。
+pub fn lenient_set<'de, D, T>(d: D) -> Result<std::collections::BTreeSet<T>, D::Error>
+where D: serde::Deserializer<'de>, T: serde::de::DeserializeOwned + Ord {
+    let v = lenient_vec(d)?;
+    Ok(v.into_iter().collect())
+}
+
 
 pub use hexfield_ops::hex::Hex;
 
@@ -53,18 +75,18 @@ pub struct MapView {
     /// 0 = 白天，1 = 夜晚。
     #[serde(default)]
     pub night: bool,
-    #[serde(default)]
+    #[serde(deserialize_with = "crate::view::lenient_set", default)]
     pub obstacles: BTreeSet<Hex>,
-    #[serde(default)]
+    #[serde(deserialize_with = "crate::view::lenient_set", default)]
     pub forests: BTreeSet<Hex>,
-    #[serde(default)]
+    #[serde(deserialize_with = "crate::view::lenient_set", default)]
     pub buildings: BTreeSet<Hex>,
     /// 建筑外观键（字符串，引擎模型包按键注册；缺省 "default"）。
     #[serde(default)]
     pub building_types: BTreeMap<Hex, String>,
-    #[serde(default)]
+    #[serde(deserialize_with = "crate::view::lenient_set", default)]
     pub water: BTreeSet<Hex>,
-    #[serde(default)]
+    #[serde(deserialize_with = "crate::view::lenient_set", default)]
     pub roads: BTreeSet<Hex>,
     /// 只保存非零海拔。
     #[serde(default)]
@@ -125,7 +147,7 @@ pub struct UnitView {
     #[serde(default = "default_true")]
     pub visible: bool,
     /// 搭载单位。
-    #[serde(default)]
+    #[serde(deserialize_with = "crate::view::lenient_vec", default)]
     pub passengers: Vec<UnitView>,
     /// 视觉高度偏移（格海拔之外的附加，如飞行高度；引擎默认按 air/rooftop 计算）。
     #[serde(default)]
@@ -161,8 +183,10 @@ pub struct KeypointView {
 #[derive(Clone, Debug, Default, serde::Serialize, serde::Deserialize)]
 pub struct FogView {
     /// 己方地形可见格。
+    #[serde(default, deserialize_with = "crate::view::lenient_set")]
     pub terrain: BTreeSet<Hex>,
     /// 可见敌军格。
+    #[serde(default, deserialize_with = "crate::view::lenient_set")]
     pub enemy_units: BTreeSet<Hex>,
     /// 每格到最近己方单位的 BFS 路程与视野值。
     pub dist: BTreeMap<Hex, (i32, i32)>,
@@ -238,10 +262,10 @@ pub enum EffectEvent {
         #[serde(default)]
         killed: bool,
         /// 范围爆炸格集合。
-        #[serde(default)]
+        #[serde(deserialize_with = "crate::view::lenient_vec", default)]
         blast: Vec<Hex>,
         /// 本次击毁的单位（残骸 + 浓烟）。
-        #[serde(default)]
+        #[serde(deserialize_with = "crate::view::lenient_vec", default)]
         killed_units: Vec<KilledView>,
         /// 演出延迟（秒）。
         #[serde(default)]
@@ -253,6 +277,7 @@ pub enum EffectEvent {
     Move {
         label: String,
         side: u8,
+        #[serde(default, deserialize_with = "crate::view::lenient_vec")]
         path: Vec<Hex>,
         #[serde(default)]
         air: bool,
@@ -275,15 +300,15 @@ pub enum EffectEvent {
         #[serde(default)]
         side: u8,
         /// 火力覆盖区（齐射每格一发）。
-        #[serde(default)]
+        #[serde(deserialize_with = "crate::view::lenient_vec", default)]
         blast: Vec<Hex>,
         /// 空中支援实际开火格（按打击顺序）。
-        #[serde(default)]
+        #[serde(deserialize_with = "crate::view::lenient_vec", default)]
         targets: Vec<Hex>,
-        #[serde(default)]
+        #[serde(deserialize_with = "crate::view::lenient_vec", default)]
         killed_units: Vec<KilledView>,
         /// 防空拦截射击（按顺序）。
-        #[serde(default)]
+        #[serde(deserialize_with = "crate::view::lenient_vec", default)]
         aa_shots: Vec<AaShotView>,
         /// 攻击机被击落（未实施对地攻击）。
         #[serde(default)]
@@ -306,7 +331,7 @@ pub struct SupportMarkerView {
     /// 呼叫方 side（引擎只显示当前观察方自己的标记）。
     pub side: u8,
     /// 覆盖区/搜索区格集合。
-    #[serde(default)]
+    #[serde(deserialize_with = "crate::view::lenient_vec", default)]
     pub area: Vec<Hex>,
 }
 
@@ -340,43 +365,43 @@ pub struct InteractionView {
     #[serde(default)]
     pub mode: String,
     /// 可达域高亮。
-    #[serde(default)]
+    #[serde(deserialize_with = "crate::view::lenient_set", default)]
     pub reachable: BTreeSet<Hex>,
     /// 攻击目标高亮。
-    #[serde(default)]
+    #[serde(deserialize_with = "crate::view::lenient_set", default)]
     pub attackable: BTreeSet<Hex>,
     /// 被阻挡格（不可进入的相邻格提示）。
-    #[serde(default)]
+    #[serde(deserialize_with = "crate::view::lenient_set", default)]
     pub blocked: BTreeSet<Hex>,
     /// 间瞄炮击目标格。
-    #[serde(default)]
+    #[serde(deserialize_with = "crate::view::lenient_set", default)]
     pub artillery_targets: BTreeSet<Hex>,
     /// 装载目标格。
-    #[serde(default)]
+    #[serde(deserialize_with = "crate::view::lenient_set", default)]
     pub load_targets: BTreeSet<Hex>,
     /// 卸载落点格。
-    #[serde(default)]
+    #[serde(deserialize_with = "crate::view::lenient_set", default)]
     pub unload_targets: BTreeSet<Hex>,
     /// 补给目标格。
-    #[serde(default)]
+    #[serde(deserialize_with = "crate::view::lenient_set", default)]
     pub supply_targets: BTreeSet<Hex>,
     /// 支援瞄准模式键（None = 未瞄准）。
     #[serde(default)]
     pub support_aim: Option<String>,
     /// 支援目标选择：可呼叫格。
-    #[serde(default)]
+    #[serde(deserialize_with = "crate::view::lenient_set", default)]
     pub support_targets: BTreeSet<Hex>,
     /// 支援火力覆盖预览格。
-    #[serde(default)]
+    #[serde(deserialize_with = "crate::view::lenient_set", default)]
     pub support_blast: BTreeSet<Hex>,
     /// 支援落点附近的敌方防空威胁格。
-    #[serde(default)]
+    #[serde(deserialize_with = "crate::view::lenient_set", default)]
     pub support_aa: BTreeSet<Hex>,
     /// 所选单位视野视图：格 → 视野_band 级别（1/2/4，通用化为 u8）。
     #[serde(default)]
     pub unit_sight: Option<BTreeMap<Hex, u8>>,
     /// 路径预览。
-    #[serde(default)]
+    #[serde(deserialize_with = "crate::view::lenient_vec", default)]
     pub path_preview: Vec<Hex>,
     /// 烟幕弹待发射状态。
     #[serde(default)]
@@ -396,7 +421,7 @@ pub struct InteractionView {
     #[serde(default)]
     pub ranger_last: Option<Hex>,
     /// 部署区域高亮（非空时开局镜头聚焦该区）。
-    #[serde(default)]
+    #[serde(deserialize_with = "crate::view::lenient_set", default)]
     pub deploy_cells: BTreeSet<Hex>,
     /// 相机目标（世界坐标由引擎换算）。
     #[serde(default)]
@@ -416,6 +441,7 @@ pub struct WorldView {
     /// 场景重建版本（换图/读档时 +1，引擎整体重建）。
     pub scene_revision: u64,
     pub map: MapView,
+    #[serde(default, deserialize_with = "crate::view::lenient_vec")]
     pub sides: Vec<SideStyle>,
     /// 地面单位（键 = Hex，与旧版 JSON 一致）。
     pub units: BTreeMap<Hex, UnitView>,
@@ -423,11 +449,11 @@ pub struct WorldView {
     pub air_units: BTreeMap<Hex, UnitView>,
     #[serde(default)]
     pub smoke: BTreeMap<Hex, i32>,
-    #[serde(default)]
+    #[serde(deserialize_with = "crate::view::lenient_vec", default)]
     pub keypoints: Vec<KeypointView>,
     #[serde(default)]
     pub fog: FogView,
-    #[serde(default)]
+    #[serde(deserialize_with = "crate::view::lenient_vec", default)]
     pub ghosts: Vec<GhostView>,
     /// 迷雾开火警告标记。
     #[serde(default)]
@@ -435,10 +461,10 @@ pub struct WorldView {
     #[serde(default)]
     pub interaction: InteractionView,
     /// 已呼叫、尚未抵达的支援落点标记。
-    #[serde(default)]
+    #[serde(deserialize_with = "crate::view::lenient_vec", default)]
     pub support_markers: Vec<SupportMarkerView>,
     /// 本视图附带的特效事件（引擎消费后清空）。
-    #[serde(default)]
+    #[serde(deserialize_with = "crate::view::lenient_vec", default)]
     pub effects: Vec<EffectEvent>,
     /// 试验模式：迷雾外单位暗色显示。
     #[serde(default)]
