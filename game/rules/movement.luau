@@ -582,4 +582,7 @@ function movement.disembark(s: any, vehicle_h: string, label: string, dest: stri
 	return nil
 end
 
+movement.put_unit = put_unit
+movement.record_unit_state = record_unit_state
+
 return movement

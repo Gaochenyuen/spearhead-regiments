@@ -492,4 +492,45 @@ function core.spawn_with_cargo(s: any, kind: any, team: string, pos: string, lab
 	core.spawn_with_cargo_hp(s, kind, team, pos, label, full, nil)
 end
 
+
+-- 招募点数（含步兵班武器加价；按装备体系）
+function core.recruit_cost(u: any): number
+	local k = core.kind_of(u)
+	local base = catalog.stats(k, u.faction or "Us").recruit_cost
+	local l = catalog.squad_loadout(k)
+	if l ~= nil then
+		base += catalog.profile("m", l.m).surcharge + catalog.profile("n", l.n).surcharge
+	end
+	return base
+end
+
+function core.team_cn(team: string): string
+	if team == "Player" then return "蓝方" end
+	return "红方"
+end
+
+function core.opponent(team: string): string
+	if team == "Player" then return "Ai" end
+	return "Player"
+end
+
+-- 单位深拷贝（含搭载）
+function core.copy_unit(u: any): any
+	local c = {}
+	for k, v in pairs(u) do
+		if k == "passengers" then
+			local ps = {}
+			for i, p in ipairs(v) do ps[i] = core.copy_unit(p) end
+			c[k] = ps
+		elseif type(v) == "table" then
+			local t = {}
+			for k2, v2 in pairs(v) do t[k2] = v2 end
+			c[k] = t
+		else
+			c[k] = v
+		end
+	end
+	return c
+end
+
 return core

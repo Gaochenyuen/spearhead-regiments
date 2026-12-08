@@ -399,6 +399,18 @@ function catalog.equipment(): any
 	return equipment
 end
 
+-- 目标类型判定（UnitKind::can_target；rules 用自身 def，美制 quirk）
+function catalog.can_target(k: any, target_kind: any): boolean
+	if catalog.is_air(target_kind) then
+		return catalog.def(k.id).targets.air
+	end
+	return catalog.def(k.id).targets.ground
+		and (not catalog.rules(k).primary.vehicles_only or catalog.is_vehicle(target_kind))
+end
+
+-- 武器 serde 默认值导出（loadout profile.effects 为原始 JSON）
+catalog.weapon_defaults = weapon_defaults
+
 -- 差分 dump：与旧版 Rust catalog 对拍用
 function catalog.dump(): any
 	load()
