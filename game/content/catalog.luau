@@ -27,6 +27,13 @@ local function shallow_copy(t)
 	return out
 end
 
+local function deep_copy(t)
+	if type(t) ~= "table" then return t end
+	local out = {}
+	for k, v in pairs(t) do out[k] = deep_copy(v) end
+	return out
+end
+
 -- Weapon serde 默认值（unit_rules.rs Weapon：Option→nil，bool→false，name=""）
 local function weapon_defaults(w)
 	w = w or {}
@@ -78,11 +85,15 @@ local function load()
 		local raw = host.json_decode(host.read_file("units/" .. fname))
 		-- ru_rules 深合并到 rules；ru 浅合并到 stats（catalog.rs load）
 		if raw.ru_rules ~= nil then
-			raw.ru_rules = deep_merge(shallow_copy(raw.rules or {}), raw.ru_rules)
+			-- 深合并（递归）；必须深拷贝基础 rules，避免共享嵌套表被污染
+			raw.ru_rules = deep_merge(deep_copy(raw.rules or {}), raw.ru_rules)
 		end
 		if raw.ru ~= nil then
 			assert(raw.stats ~= nil, "missing stats")
-			raw.ru = deep_merge(shallow_copy(raw.stats), raw.ru)
+			-- stats 覆盖为浅合并（顶层键整体替换，旧版 HashMap::extend）
+			local merged = shallow_copy(raw.stats)
+			for k, v in pairs(raw.ru) do merged[k] = v end
+			raw.ru = merged
 		end
 		local is_legacy = raw.rules == nil
 		local d = {
