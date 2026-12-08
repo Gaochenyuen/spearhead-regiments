@@ -131,6 +131,19 @@ function game.command(op: string, args: any): any
 	if CREATE_OPS[op] then
 		return create_builtin(op, args)
 	end
+	if op == "save_to_file" then
+		if current == nil then return { err = "无对局" } end
+		host.write_file(args.path, host.json_encode(state.to_snapshot(current)))
+		return true
+	end
+	if op == "load_from_file" then
+		local ok, text = pcall(host.read_file, args.path)
+		if not ok then return { err = text } end
+		local s = host.json_decode(text)
+		if s.ui_events == nil then s.ui_events = {} end
+		current = s
+		return state.to_snapshot(current)
+	end
 	if op == "map_debug" then
 		return maps.dump()
 	end

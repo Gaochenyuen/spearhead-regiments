@@ -73,7 +73,9 @@ def diff(a, b, path="$"):
 class OldRules:
     """旧版 rules cdylib 驱动（只读 oracle）。"""
 
-    def __init__(self, release=True):
+    def __init__(self, release=True, ai_library=None):
+        if ai_library:
+            os.environ["SPEARHEAD_AI_LIBRARY"] = str(ai_library)
         profile = "release" if release else "debug"
         lib_path = OLD_ROOT / "target" / profile / "libspearhead_regiments.so"
         if not lib_path.exists():

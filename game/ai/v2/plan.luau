@@ -894,21 +894,29 @@ end
 
 local function beam_params(d: string): any
 	if d == "Regular" then
-		return { k = 2, b = 4 }
+		return { k = 2, b = 4, ms = 25 }
 	elseif d == "Veteran" then
-		return { k = 4, b = 8 }
+		return { k = 4, b = 8, ms = 80 }
 	elseif d == "Elite" then
-		return { k = 8, b = 12 }
+		return { k = 8, b = 12, ms = 150 }
 	end
 	return nil
 end
 
-local function beam_search(s, team, base, order, objective, k, b): any?
+local function now_ms(): number
+	return os.clock() * 1000.0
+end
+
+local function beam_search(s, team, base, order, objective, k, b, budget_ms): any?
+	local start = now_ms()
 	local root = U.clone_state(s)
 	U.strip_transient(root)
 	local beam = { { state = root, plan = {}, score = -math.huge, done = {} } }
 	local max_steps = math.max(#order * 4, 8)
 	for _ = 1, max_steps do
+		if now_ms() - start > budget_ms then
+			return nil -- 超时 → 放弃，回退贪心（与旧版墙钟预算一致）
+		end
 		local all_done = true
 		for _, n in beam do
 			if next_unit(n.state, order, n.done) ~= nil then
@@ -1054,21 +1062,25 @@ local function determinize(s, team, b, visible, rng)
 end
 
 local function try_determinized(s, team, base, order, objective): any?
-	local samples, k, b
+	local samples, k, b, total_ms
 	local d = s.ai_difficulty or "Regular"
 	if d == "Veteran" then
-		samples, k, b = 2, 3, 6
+		samples, k, b, total_ms = 2, 3, 6, 150
 	elseif d == "Elite" then
-		samples, k, b = 3, 4, 8
+		samples, k, b, total_ms = 3, 4, 8, 250
 	else
 		return nil
 	end
 	if belief.is_empty(base.belief) then
 		return nil
 	end
+	local start = now_ms()
 	local rng = U.deep_copy(s.rng)
 	local sample_states, plans = {}, {}
 	for _ = 1, samples do
+		if now_ms() - start > total_ms then
+			break
+		end
 		local st = U.clone_state(s)
 		U.strip_transient(st)
 		determinize(st, team, base.belief, base.visible_enemy_hexes, rng)
@@ -1077,7 +1089,7 @@ local function try_determinized(s, team, base, order, objective): any?
 			w.visible_enemy_hexes[e.pos] = true
 		end
 		world.refresh_enemies(w, st)
-		local p = beam_search(st, team, w, order, objective, k, b)
+		local p = beam_search(st, team, w, order, objective, k, b, 50)
 		if p ~= nil then
 			sample_states[#sample_states + 1] = st
 			plans[#plans + 1] = p
@@ -1183,7 +1195,7 @@ function plan.run_turn_mode(s: any, team: string, log: { string }, search: boole
 		if p == nil then
 			local bp = beam_params(s.ai_difficulty or "Regular")
 			if bp ~= nil then
-				p = beam_search(s, team, w, beam_order, op0.objective, bp.k, bp.b)
+				p = beam_search(s, team, w, beam_order, op0.objective, bp.k, bp.b, bp.ms)
 			end
 		end
 		if p ~= nil then

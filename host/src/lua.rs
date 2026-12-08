@@ -44,6 +44,12 @@ impl GameVm {
 
     /// 取当前状态快照（GameSnapshot 同构 JSON）。
     pub fn snapshot(&self) -> serde_json::Value {
+        let mut v = self.snapshot_raw();
+        fix_arrays(&mut v);
+        v
+    }
+
+    fn snapshot_raw(&self) -> serde_json::Value {
         let result: LuaResult<Value> = (|| {
             let f: mlua::Function = self.game.get("snapshot")?;
             f.call(())
@@ -62,6 +68,79 @@ fn load_main(lua: &Lua, game_dir: &Path) -> LuaResult<Table> {
     let src = std::fs::read_to_string(&main)
         .map_err(|e| mlua::Error::external(format!("读取 {} 失败: {e}", main.display())))?;
     lua.load(&src).set_name("game/main.luau").call(())
+}
+
+/// Luau 空表编码为 {}；快照中已知数组字段空时必须为 []（旧 serde 形状）。
+const ARRAY_FIELDS: &[&str] = &[
+    "event_log", "battle_events", "killed_hexes", "deployed_platoons", "support_pending",
+    "passengers", "kills", "blast", "targets", "killed_units", "damaged_units", "aa_shots",
+    "obstacles", "forests", "buildings", "water", "roads", "groups", "cargo", "cells",
+    "path", "accepts", "ai_roles", "effects", "terrain", "enemy_units",
+    "ai_cells", "player_cells", "player_cols", "ai_cols",
+];
+/// 值为数组的映射字段（team → Vec）。
+const VALUE_ARRAY_MAPS: &[&str] = &["notices", "deploy_regions"];
+
+fn fix_arrays(v: &mut serde_json::Value) {
+    fix_at(v, "");
+}
+
+fn fix_at(v: &mut serde_json::Value, path: &str) {
+    match v {
+        serde_json::Value::Object(m) => {
+            for (k, val) in m.iter_mut() {
+                let sub = format!("{path}.{k}");
+                let is_array_field = ARRAY_FIELDS.contains(&k.as_str())
+                    // custom.elevations 是 Vec<(c,r,e)>；map.elevations 是对象
+                    || (k == "elevations" && path.ends_with(".custom"));
+                if is_array_field {
+                    if let serde_json::Value::Object(empty) = val {
+                        if empty.is_empty() {
+                            *val = serde_json::Value::Array(Vec::new());
+                            continue;
+                        }
+                    }
+                }
+                if VALUE_ARRAY_MAPS.contains(&k.as_str()) {
+                    if let serde_json::Value::Object(inner) = val {
+                        for (_, item) in inner.iter_mut() {
+                            if let serde_json::Value::Object(empty) = item {
+                                if empty.is_empty() {
+                                    *item = serde_json::Value::Array(Vec::new());
+                                }
+                            }
+                            fix_at(item, &sub);
+                        }
+                        continue;
+                    }
+                }
+                // vis_cache: team → [turn, BTreeSet]；空集合在索引 1
+                if k == "vis_cache" {
+                    if let serde_json::Value::Object(inner) = val {
+                        for (_, item) in inner.iter_mut() {
+                            if let serde_json::Value::Array(pair) = item {
+                                if let Some(second) = pair.get_mut(1) {
+                                    if let serde_json::Value::Object(empty) = second {
+                                        if empty.is_empty() {
+                                            *second = serde_json::Value::Array(Vec::new());
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        continue;
+                    }
+                }
+                fix_at(val, &sub);
+            }
+        }
+        serde_json::Value::Array(a) => {
+            for (i, val) in a.iter_mut().enumerate() {
+                fix_at(val, &format!("{path}[{i}]"));
+            }
+        }
+        _ => {}
+    }
 }
 
 /// 把 mlua 的 null（LightUserData 空指针）递归替换为 nil：
@@ -124,6 +203,7 @@ fn install_host_api(lua: &Lua) -> LuaResult<()> {
     host.set("data_root", root.clone())?;
 
     let root2 = root.clone();
+    let root3 = root.clone();
     let read_file = lua.create_function(move |_, path: String| {
         let p = if Path::new(&path).is_absolute() {
             PathBuf::from(&path)
@@ -150,6 +230,21 @@ fn install_host_api(lua: &Lua) -> LuaResult<()> {
     })?;
     host.set("list_dir", list_dir)?;
 
+    let write_file = lua.create_function(move |_, (path, content): (String, String)| {
+        let p = if Path::new(&path).is_absolute() {
+            PathBuf::from(&path)
+        } else {
+            PathBuf::from(&root3).join(&path)
+        };
+        if let Some(parent) = p.parent() {
+            std::fs::create_dir_all(parent)
+                .map_err(|e| mlua::Error::external(format!("创建目录 {parent:?}: {e}")))?;
+        }
+        std::fs::write(&p, content)
+            .map_err(|e| mlua::Error::external(format!("写入 {p:?}: {e}")))
+    })?;
+    host.set("write_file", write_file)?;
+
     let json_decode = lua.create_function(|lua, text: String| {
         let v: serde_json::Value = serde_json::from_str(&text)
             .map_err(|e| mlua::Error::external(format!("JSON 解析: {e}")))?;
@@ -158,7 +253,8 @@ fn install_host_api(lua: &Lua) -> LuaResult<()> {
     host.set("json_decode", json_decode)?;
 
     let json_encode = lua.create_function(|lua, v: Value| {
-        let j: serde_json::Value = lua.from_value(v)?;
+        let mut j: serde_json::Value = lua.from_value(v)?;
+        fix_arrays(&mut j);
         serde_json::to_string(&j).map_err(|e| mlua::Error::external(e.to_string()))
     })?;
     host.set("json_encode", json_encode)?;
