@@ -171,9 +171,21 @@ function state.new_sustain_multiplayer(seed, level)
 	return require("rules.scenario").new_sustain_multiplayer(seed, level)
 end
 
--- 自定义地图开局（new_custom_deploy_with_difficulty 的数据段）
--- TODO(rules-port): 桥头堡 ai_configs 特例、campaign 分支（apply_campaign_setup/
--- enable_sustain/begin_turn）随部署/回合模块移植。
+-- 桥头堡之战 AI 配置（rules-protocol/src/ai.rs company_champion_400，逐字段）
+local function company_champion_400()
+	return {
+		style = "Company",
+		recon_units = 1, recon_forward = 3, focus_attacks = 3,
+		arty_hit_center = 84, arty_hit_edge = 58, mortar_hit_center = 45,
+		retreat_threats = 4, cover_search = 4, defend_radius = 6,
+		assault_gap = 9, hq_spread = 3, village_hold = 2,
+		platoon_points = 72, platoon_count = 5, arty_platoons = 1,
+		recon_per = 1, armor_per = 3, recon_retreat = 2,
+		platoon_retreat = 3, platoon_pattern = 4,
+	}
+end
+
+-- 自定义地图开局（new_custom_deploy_with_difficulty 全分支）
 function state.new_custom_deploy(seed, custom, difficulty)
 	local m = maps.normalize(custom)
 	local eco = maps.economy_for(m, difficulty or "Regular")
@@ -184,10 +196,18 @@ function state.new_custom_deploy(seed, custom, difficulty)
 	s.recruit_points = { Player = eco.player_points, Ai = eco.ai_points }
 	s.initial_points = { Player = eco.player_points, Ai = eco.ai_points }
 	if string.find(m.name, "桥头堡", 1, true) then
-		-- TODO: company_champion_400() AI 配置数据
+		s.ai_configs = { Player = company_champion_400(), Ai = company_champion_400() }
 	end
 	if m.campaign then
-		error("campaign 开局尚未移植（apply_campaign_setup/begin_turn）")
+		-- 战役模式：预置棋子与据点直接开战；第 1 回合为首个招募回合
+		local deployment = require("rules.deployment")
+		deployment.apply_campaign_setup(s)
+		s.deploying = false
+		s.deploy_done = { Player = true, Ai = true }
+		s.recruit_zone_turn = 1
+		require("rules.supply").enable_sustain(s, eco.player_income, eco.ai_income)
+		require("rules.turn").begin_turn(s, "Player")
+		return s
 	end
 	return state.into_deploy(s)
 end
