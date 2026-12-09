@@ -8,6 +8,7 @@
 | `harness.py --ops seq.json [--strict]` | 自定义操作序列对拍 |
 | `test_state.py` | new_custom_deploy 快照（5 种子） |
 | `test_r1.py` | R1：create/视野/幽灵/标签池/spawn（699 项） |
+| `test_persist.py` | 新版 lbo-save 存读一致/续玩 RNG/旧档与坏版本拒绝 |
 | `test_content.py`（待补） | catalog/maps dump 对拍（当前经 oracle --dump-catalog/--dump-maps + eval dump 手工跑） |
 | `oracle/`（Rust crate） | 算子内核差分：`cargo run --release`（200 随机世界）；`--dump-catalog`/`--dump-maps` 导出旧版内容 |
 

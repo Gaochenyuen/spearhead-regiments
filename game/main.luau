@@ -3,6 +3,7 @@
 -- 约定：main.luau 返回 game 表；宿主沙箱下全局表只读。
 local state = require("state")
 local maps = require("content.maps")
+local save = require("save")
 local flow = require("flow")
 local ui_state = flow.new_ui()
 local inter = flow.new_inter()
@@ -12,8 +13,28 @@ local function bump()
 end
 local catalog = require("content.catalog")
 
-local game = {}
+local QUICK_SAVE = "saves/quick.json"
 local current: any = nil
+
+local function write_save(path)
+	if current == nil then return nil, "无对局" end
+	host.write_file(path, host.json_encode(save.encode(state.to_snapshot(current))))
+	return true
+end
+
+local function read_save(path)
+	local ok, text = pcall(host.read_file, path)
+	if not ok then return nil, text end
+	local s, err = save.decode(host.json_decode(text))
+	if s == nil then return nil, err end
+	current = s
+	ui_state = flow.new_ui()
+	inter = flow.new_inter()
+	bump()
+	return current
+end
+
+local game = {}
 
 local function parse_kind(v: any): any
 	return catalog.parse_kind(v)
@@ -170,16 +191,13 @@ function game.command(op: string, args: any): any
 		return logs
 	end
 	if op == "save_to_file" then
-		if current == nil then return { err = "无对局" } end
-		host.write_file(args.path, host.json_encode(state.to_snapshot(current)))
+		local ok, err = write_save(args.path)
+		if not ok then return { err = err } end
 		return true
 	end
 	if op == "load_from_file" then
-		local ok, text = pcall(host.read_file, args.path)
-		if not ok then return { err = text } end
-		local s = host.json_decode(text)
-		if s.ui_events == nil then s.ui_events = {} end
-		current = s
+		local s, err = read_save(args.path)
+		if s == nil then return { err = err } end
 		return state.to_snapshot(current)
 	end
 	if op == "map_debug" then
@@ -550,8 +568,14 @@ function game.on_input(events: any, dt: number): any
 			changed = true
 		elseif ev.type == "ui_action" then
 			if ev.id == "exit" then return { exit = true } end
-			local cmd = (ev.payload or {}).command
-			if cmd == "EndTurn" or cmd == "FinishDeploy" then
+			local cmd = (ev.payload or {}).command or ev.kind
+			if cmd == "Save" then
+				local ok, err = write_save(QUICK_SAVE)
+				table.insert(ui_state.toasts, { text = if ok then "已存档 " .. QUICK_SAVE else "存档失败：" .. tostring(err), kind = if ok then "info" else "error" })
+			elseif cmd == "LoadQuick" then
+				local s, err = read_save(QUICK_SAVE)
+				table.insert(ui_state.toasts, { text = if s ~= nil then "已读档 " .. QUICK_SAVE else "读档失败：" .. tostring(err), kind = if s ~= nil then "info" else "error" })
+			elseif cmd == "EndTurn" or cmd == "FinishDeploy" then
 				flow.key(current, ui_state, inter, "Return")
 			elseif cmd == "ToggleLog" then
 				ui_state.log_open = not ui_state.log_open

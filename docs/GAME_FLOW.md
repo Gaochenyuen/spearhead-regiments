@@ -26,7 +26,7 @@ Bevy App
 | 输入→命令映射（interaction.rs/commands.rs） | flow.luau：交互状态机（选中/模式/悬停）+ rules 调用 |
 | AI 回合线程 + 播放编排（run.rs） | flow.luau：ai.take_turn 一次结算 → 行动队列 → tick 驱动逐步播放 |
 | 动画错峰/忙碌判定 | 引擎补间 + flow 播放队列（每步发一个 view revision + effects） |
-| 存档/回放/书签 | flow.luau：状态 JSON 序列化 + 输入事件日志（与旧回放语义一致） |
+| 存档/回放/书签 | `game/save.luau`：`lbo-save` JSON（状态+事件日志一体；旧版存档不支持）；输入级回放待做 |
 | 菜单/战役导航 | flow.luau + ui/ 菜单树 |
 
 ### AI 播放等价性

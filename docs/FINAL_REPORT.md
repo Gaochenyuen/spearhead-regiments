@@ -22,7 +22,7 @@
 | `tests/test_r3a_area.py` | 炮击/M864/齐射 26 组 | PASS |
 | `tests/test_r3b.py` | 回合/支援/9 张战役图全量快照（366 项） | PASS |
 | `tests/test_r4.py` | 部署/整排/BTG/战役开局（971 项） | PASS |
-| `tests/test_persist.py` | 新↔旧存档双向兼容 + 续玩 RNG | PASS |
+| `tests/test_persist.py` | 新版 `lbo-save` 存读/续玩 RNG/旧档拒绝 | PASS |
 | `tests/test_ai_a.py` | legacy AI 部署+回合 30 种子 | PASS |
 
 旧仓库全程只读未改动。规则移植以"逐字移植 + 同 seed 差分"为准则；关键 quirk
@@ -37,7 +37,25 @@
 - HUD 复刻旧布局（`docs/shots/hud_seed42.png`、`final_hud_seed42.png`），
   引擎 64 项单元测试 + 实机截图验证。
 
-## 四、运行
+## 四、存档格式（仅新版）
+
+单一 JSON 文件，存档与日志一体：
+
+```json
+{
+  "format": "lbo-save",
+  "version": 1,
+  "meta": { "seed": 42, "turn": 7, "phase": "Player", "winner": null,
+            "event_count": 128, "battle_events": 31, "map": "突破防线" },
+  "state": { "...完整对局状态，含 event_log / battle_events（日志）..." }
+}
+```
+
+- 旧版（spearhead-regiments）存档**不再支持**：缺少 `lbo-save` 头或版本不符会明确报错。
+- HUD 顶栏「存/读」使用快捷槽 `saves/quick.json`；脚本/无头模式可用
+  `save_to_file` / `load_from_file` 指定任意路径。
+
+## 五、运行
 
 ```bash
 python3 run.py --build          # 构建宿主
@@ -48,11 +66,11 @@ python3 run.py --ai legacy --start new_deploy --seed 7
 
 美术/地图/单位数据原样沿用旧仓库（`assets/ maps/ units/`）。
 
-## 五、有意偏离与已知差距
+## 六、有意偏离与已知差距
 
 1. **AI v2 回合搜索预算**：旧版用墙钟超时（不可复现），新版改确定性候选预算；
    大军团每回合行动条数可能与旧版不同（见 `docs/AI_PORT.md`）。legacy 完全对齐。
 2. **交互层**：实现核心可玩闭环（选择/移动/攻击/热键/结束回合/AI 播放）；
    旧 session 的部分细节（同时攻击确认流、测距器、载员浏览器、回放条）未逐项复刻。
-3. **回放**：存档/读档兼容；输入级回放未实现（设计见 `docs/GAME_FLOW.md`）。
+3. **回放**：存档含完整事件日志；输入级回放未实现（设计见 `docs/GAME_FLOW.md`）。
 4. AI v2 差分中 2 张战役图因预算差异存在 15 项行动序列差异（其余 453 项全等）。

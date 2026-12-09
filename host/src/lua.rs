@@ -70,7 +70,7 @@ fn load_main(lua: &Lua, game_dir: &Path) -> LuaResult<Table> {
     lua.load(&src).set_name("game/main.luau").call(())
 }
 
-/// Luau 空表编码为 {}；快照中已知数组字段空时必须为 []（旧 serde 形状）。
+/// Luau 空表无法区分数组/对象；写出的存档中已知数组字段空时规范为 []。
 const ARRAY_FIELDS: &[&str] = &[
     "event_log", "battle_events", "killed_hexes", "deployed_platoons", "support_pending",
     "passengers", "kills", "blast", "targets", "killed_units", "damaged_units", "aa_shots",

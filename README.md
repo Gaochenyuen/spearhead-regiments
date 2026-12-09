@@ -40,4 +40,4 @@ python3 tests/harness.py        # 规则差分（同输入序列，逐回合比�
   部署/支援/回合；差分测试 7000+ 项断言全绿（test_r1..r4、r3a、r3b、persist）
 - ✅ AI：legacy 全等；v2 部署全等、回合确定性预算（见 docs/AI_PORT.md）
 - ✅ 窗口可玩闭环（flow 交互 + HUD + AI 播放），实机运行验证
-- ✅ 存档双向兼容（新↔旧，读档续玩 RNG 一致）
+- ✅ 新版存档（`lbo-save` JSON，存档+日志一体；不兼容旧版存档）
