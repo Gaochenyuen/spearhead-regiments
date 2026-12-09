@@ -3,6 +3,13 @@
 -- 约定：main.luau 返回 game 表；宿主沙箱下全局表只读。
 local state = require("state")
 local maps = require("content.maps")
+local flow = require("flow")
+local ui_state = flow.new_ui()
+local inter = flow.new_inter()
+local revision = 1
+local function bump()
+	revision += 1
+end
 local catalog = require("content.catalog")
 
 local game = {}
@@ -468,11 +475,6 @@ function game.command(op: string, args: any): any
 	return { err = "尚未实现: " .. op }
 end
 
--- 窗口模式钩子：flow 交互层驱动。
-local flow = require("flow")
-local ui_state = flow.new_ui()
-local inter = flow.new_inter()
-local revision = 1
 
 local function bump()
 	revision += 1
