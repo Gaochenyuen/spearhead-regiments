@@ -203,6 +203,7 @@ fn install_host_api(lua: &Lua) -> LuaResult<()> {
     host.set("data_root", root.clone())?;
     host.set("ai_choice", std::env::var("LBO_AI").unwrap_or_else(|_| "v2".into()))?;
     host.set("start_op", std::env::var("LBO_START_OP").unwrap_or_else(|_| "new_seeded".into()))?;
+    host.set("debug_ai", std::env::var("LBO_DEBUG_AI").is_ok());
     host.set("start_seed", std::env::var("LBO_START_SEED").ok().and_then(|s| s.parse::<u64>().ok()).unwrap_or(42))?;
 
     let root2 = root.clone();

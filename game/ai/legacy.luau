@@ -100,6 +100,8 @@ local function cfg_of(s, team)
 		arty_hit_center = 77, arty_hit_edge = 43, mortar_hit_center = 70,
 		retreat_threats = 2, cover_search = 2, defend_radius = 11,
 		assault_gap = 15, hq_spread = 1, village_hold = 1,
+		platoon_points = 68, platoon_count = 2, arty_platoons = 2,
+		recon_per = 1, armor_per = 2, recon_retreat = 2, platoon_retreat = 2, platoon_pattern = 0,
 	}
 end
 
@@ -971,7 +973,8 @@ local function ai_buy_list(s, team, max_total)
 end
 local function ai_pick_recruit_kind(s, team)
 	local aa_up = aa_trigger(s, team)
-	local style = cfg_of(s, team).style
+	-- 旧版：ai_configs 缺省时招募偏好用 Balanced（其余参数仍用 AiConfig::default=Defender）
+	local style = if (s.ai_configs or {})[team] ~= nil then cfg_of(s, team).style else "Balanced"
 	local ids
 	if style == "Defender" then
 		ids = { { "HmgGunner", 4 }, { "Tank", 26 }, { "HeavyTank", 12 }, { "Howitzer", 16 }, { "AaLauncher", 10 }, { "BunkerGrenade", 8 }, { "Atgm", 8 }, { "Mortar", 6 }, { "AaInfantry", 6 }, { "Ifv", 6 }, { "AttackHeli", 4 }, { "Scout", 3 }, { "Drone", 3 }, { "Javelin", 2 }, { "SpecialForces", 2 }, { "ExtendedGpmg", 2 }, { "AaMgv", 2 } }
@@ -1004,6 +1007,9 @@ local function ai_pick_recruit_kind(s, team)
 	local total = 0
 	for _, w in weights do total += w[2] end
 	local r = ops.rng.range_i32(s.rng, 0, total)
+	if host.debug_ai then
+		host.log(string.format("[dbg pick] team=%s style=%s aa_up=%s total=%d r=%d", tostring(team), tostring(style), tostring(aa_up), total, r))
+	end
 	for _, w in weights do
 		r -= w[2]
 		if r < 0 then return w[1] end
@@ -1042,12 +1048,12 @@ end
 local function ai_reinforce_generic_once(s, team, log, broad)
 	local next = (s.ai_recruit_plan or {})[team]
 	local kind
-	if next ~= nil then kind = next
+	if next ~= nil then kind = catalog.parse_kind(next)
 	else
 		kind = ai_pick_recruit_kind(s, team)
 		if kind == nil then return false end
 		s.ai_recruit_plan = s.ai_recruit_plan or {}
-		s.ai_recruit_plan[team] = kind
+		s.ai_recruit_plan[team] = catalog.kind_json(kind)
 	end
 	local pts = (s.recruit_points or {})[team] or 0
 	local faction = core.faction_for(s, team)
@@ -1579,6 +1585,10 @@ local function run_ai_turn(s, team, log)
 			end
 		end
 	end
+end
+
+function M.deploy(s, team)
+	return ai_deploy(s, team)
 end
 
 function M.take_turn(s, team)

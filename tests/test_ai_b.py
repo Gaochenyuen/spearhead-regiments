@@ -76,6 +76,8 @@ class Suite:
         d = diff(canonicalize(self.old.snapshot()), canonicalize(rn["result"]["state"]))
         if d:
             self.fail(label + " [snapshot]", d)
+        # 会话同步：后续 begin_turn 必须基于 AI 回合后的状态
+        self.new.command("debug_set_state", {"state": copy.deepcopy(self.old.snapshot())})
 
     def begin_turn(self, team):
         ro = self.old.command("begin_turn", {"team": team})

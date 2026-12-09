@@ -150,6 +150,18 @@ function game.command(op: string, args: any): any
 	if CREATE_OPS[op] then
 		return create_builtin(op, args)
 	end
+	if op == "ai_take_turn" or op == "ai_deploy" then
+		if current == nil then return { err = "无对局" } end
+		local ai
+		if host.ai_choice == "legacy" then
+			ai = require("ai.legacy")
+		else
+			ai = require("ai.v2.init")
+		end
+		local f = if op == "ai_take_turn" then ai.take_turn else ai.deploy
+		local logs = f(current, args.team)
+		return logs
+	end
 	if op == "save_to_file" then
 		if current == nil then return { err = "无对局" } end
 		host.write_file(args.path, host.json_encode(state.to_snapshot(current)))
